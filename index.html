@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>La IA, para tu día a día</title>
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IA día a día">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
@@ -1631,8 +1632,8 @@ const ADMIN_EMAILS = ["sant.fran@gmail.com"];
 // Modelos de Gemini que se prueban por orden. Si Google retira uno, se usa el siguiente.
 // Comprueba los nombres vigentes en la documentación de Firebase AI Logic.
 const AI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
-// Opcional pero recomendado: clave de sitio de reCAPTCHA v3 para App Check (protege tu cuota de IA).
-const APP_CHECK_SITE_KEY = "";
+// Opcional pero recomendado: ID de la clave de Fraud Defense (reCAPTCHA Enterprise) para App Check. Protege tu cuota de IA.
+const APP_CHECK_SITE_KEY = "6LepZjouAAAAAL2ecWDptJUJI-eZidAUCEvjM1Bh";
 /* ===================================================================== */
 
 const FB = "https://www.gstatic.com/firebasejs/12.19.0/";
@@ -1652,7 +1653,7 @@ window.__cloud = { save(data){ pending = data; clearTimeout(timer); timer = setT
     const [A, U, F] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
     const app = A.initializeApp(FIREBASE_CONFIG);
     if(APP_CHECK_SITE_KEY){
-      try{ const C = await import(FB + "firebase-app-check.js"); C.initializeAppCheck(app, { provider:new C.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled:true }); }
+      try{ const C = await import(FB + "firebase-app-check.js"); C.initializeAppCheck(app, { provider:new C.ReCaptchaEnterpriseProvider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled:true }); }
       catch(e){ console.warn("App Check no disponible", e); }
     }
     const auth = U.getAuth(app);
