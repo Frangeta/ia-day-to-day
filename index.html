@@ -1629,9 +1629,9 @@ const FIREBASE_CONFIG = {
 };
 // Correos de Google que pueden entrar al panel (#panel). Deben coincidir con firestore.rules.
 const ADMIN_EMAILS = ["sant.fran@gmail.com"];
-// Modelos de Gemini que se prueban por orden. Si Google retira uno, se usa el siguiente.
+// Modelos de Gemini que se prueban por orden. Si uno no existe o se queda sin cuota gratuita, se usa el siguiente.
 // Comprueba los nombres vigentes en la documentación de Firebase AI Logic.
-const AI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const AI_MODELS = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
 // Opcional pero recomendado: ID de la clave de Fraud Defense (reCAPTCHA Enterprise) para App Check. Protege tu cuota de IA.
 const APP_CHECK_SITE_KEY = "6LepZjouAAAAAL2ecWDptJUJI-eZidAUCEvjM1Bh";
 /* ===================================================================== */
@@ -1689,7 +1689,7 @@ window.__cloud = { save(data){ pending = data; clearTimeout(timer); timer = setT
       const G = await import(FB + "firebase-ai.js");
       const ai = G.getAI(app, { backend:new G.GoogleAIBackend() });
       const model = (name, system, json) => G.getGenerativeModel(ai, { model:name, systemInstruction:system, generationConfig: json ? { responseMimeType:"application/json" } : undefined });
-      const missing = (e) => /not.?found|404|not supported|unsupported/i.test(String(e && (e.message || e)));
+      const missing = (e) => /not.?found|404|not supported|unsupported|no longer available|429|quota|resource.?exhausted/i.test(String(e && (e.message || e)));
       const tryModels = async (fn) => { let last; for(const m of AI_MODELS){ try{ return await fn(m); }catch(e){ last = e; if(!missing(e)) throw e; } } throw last; };
       window.__ai = {
         ask: (prompt, opts = {}) => tryModels(async (m) => (await model(m, opts.system, opts.json).generateContent(prompt)).response.text()),
