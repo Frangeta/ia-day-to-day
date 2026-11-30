@@ -1,0 +1,1707 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La IA, para tu día a día</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IA día a día">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💬</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#E8EFF3; --surface:#FFFFFF; --ink:#16213A; --muted:#55627A; --line:#CFD9E2;
+  --accent:#17694F; --accent-ink:#FFFFFF; --accent-soft:#D6ECE2;
+  --hi:#FFE066; --hi-ink:#16213A; --tip:#FFF5C7; --tip-line:#E3C64B;
+  --chat:#D7E2EA; --bad:#A93427; --bad-soft:#F7DDD9;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111922; --surface:#1A2430; --ink:#E7EDF4; --muted:#9DABBD; --line:#2D3B4B;
+    --accent:#45BC8F; --accent-ink:#0B1712; --accent-soft:#1C3A2F;
+    --hi:#D8B934; --hi-ink:#111922; --tip:#2C2816; --tip-line:#7C6B22;
+    --chat:#161F2A; --bad:#F2907F; --bad-soft:#3B201C;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111922; --surface:#1A2430; --ink:#E7EDF4; --muted:#9DABBD; --line:#2D3B4B;
+  --accent:#45BC8F; --accent-ink:#0B1712; --accent-soft:#1C3A2F;
+  --hi:#D8B934; --hi-ink:#111922; --tip:#2C2816; --tip-line:#7C6B22;
+  --chat:#161F2A; --bad:#F2907F; --bad-soft:#3B201C;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Atkinson Hyperlegible", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size:17px; line-height:1.55; -webkit-text-size-adjust:100%;
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top,0px); z-index:10; background:var(--bg)}
+.wrap{max-width:560px; margin:0 auto; padding:0 18px 56px}
+h1,h2,h3{font-family:"Bricolage Grotesque", "Avenir Next", "Trebuchet MS", sans-serif; line-height:1.08; margin:0}
+h1{font-size:clamp(2.1rem, 9vw, 2.8rem); font-weight:800; letter-spacing:-0.025em}
+h2{font-size:1.45rem; font-weight:700; letter-spacing:-0.015em}
+h3{font-size:1.12rem; font-weight:700}
+p{margin:0 0 14px}
+a{color:var(--accent)}
+strong{font-weight:700}
+.muted{color:var(--muted)}
+.small{font-size:.9rem}
+.stack > * + *{margin-top:14px}
+.section{margin-top:34px}
+.section > h2{margin-bottom:12px}
+
+/* Barra superior */
+.topbar{position:sticky; top:env(safe-area-inset-top,0px); z-index:5; background:var(--bg); display:flex; align-items:center; gap:12px; padding:12px 0; margin-bottom:10px; border-bottom:1px solid var(--line)}
+.topbar .where{font-size:.92rem; color:var(--muted); margin-left:auto}
+.back{appearance:none; border:0; background:none; color:var(--ink); font:inherit; font-weight:700; padding:8px 10px 8px 0; cursor:pointer; display:inline-flex; align-items:center; gap:6px}
+.back svg{width:18px; height:18px}
+
+/* Botones */
+.btn{appearance:none; border:1.5px solid transparent; border-radius:14px; padding:14px 18px; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:50px; transition:transform .12s ease}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:var(--accent); color:var(--accent-ink)}
+.btn.ghost{background:transparent; color:var(--ink); border-color:var(--line)}
+.btn.soft{background:var(--accent-soft); color:var(--ink)}
+.btn.block{width:100%}
+.btn[disabled]{opacity:.45; cursor:not-allowed}
+.row{display:flex; gap:10px; flex-wrap:wrap}
+.row > .btn{flex:1 1 auto}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:8px}
+
+/* Tarjetas */
+.card{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:18px}
+.card.next{background:var(--accent); color:var(--accent-ink); border-color:transparent}
+.card.next .muted{color:inherit; opacity:.85}
+.card.next .btn{background:var(--accent-ink); color:var(--accent)}
+.tip{background:var(--tip); border:1px solid var(--tip-line); border-radius:14px; padding:14px 16px; display:flex; gap:12px}
+.tip .ic{font-size:1.3rem; line-height:1.2}
+.tip p{margin:0}
+
+/* Chat: el elemento protagonista */
+.chat{background:var(--chat); border-radius:24px; padding:16px 14px; display:flex; flex-direction:column; gap:10px}
+.bubble{max-width:86%; padding:11px 14px; border-radius:18px; white-space:pre-line; font-size:.98rem; line-height:1.45}
+.bubble.me{align-self:flex-end; background:var(--accent); color:var(--accent-ink); border-bottom-right-radius:6px}
+.bubble.ai{align-self:flex-start; background:var(--surface); color:var(--ink); border-bottom-left-radius:6px}
+.who{font-size:.78rem; color:var(--muted); margin:2px 6px -6px}
+.who.me{align-self:flex-end}
+.photo{display:block; background:rgba(255,255,255,.18); border:1px dashed currentColor; border-radius:12px; padding:18px 10px; text-align:center; margin-bottom:8px; font-size:.9rem}
+.chat.anim .bubble,.chat.anim .who{opacity:0; transform:translateY(8px); animation:pop .38s ease forwards}
+@keyframes pop{to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){ .chat.anim .bubble,.chat.anim .who{animation:none; opacity:1; transform:none} .btn{transition:none} }
+
+/* Peticiones para copiar */
+.prompt{background:var(--surface); border:1.5px dashed var(--line); border-radius:14px; padding:14px; font-size:1rem; user-select:text; -webkit-user-select:text}
+mark.fill{background:var(--hi); color:var(--hi-ink); border-radius:4px; padding:0 3px}
+.try{background:var(--accent-soft); border-radius:20px; padding:18px}
+.try h3{margin-bottom:8px}
+.apps{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.apps a{flex:1 1 auto; text-align:center; font-weight:700; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:11px 10px; font-size:.95rem}
+.apps a.pref{border-color:var(--accent); border-width:2px}
+
+/* Listas */
+ul.clean{list-style:none; padding:0; margin:0}
+ul.clean li{padding:10px 0; border-bottom:1px solid var(--line)}
+ul.clean li:last-child{border-bottom:0}
+ol.steps{padding-left:0; margin:0; list-style:none; counter-reset:s}
+ol.steps li{counter-increment:s; position:relative; padding:0 0 14px 44px}
+ol.steps li::before{content:counter(s); position:absolute; left:0; top:-2px; width:30px; height:30px; border-radius:50%; background:var(--surface); border:1.5px solid var(--accent); color:var(--accent); font-weight:700; display:grid; place-items:center; font-size:.92rem}
+
+/* Receta de tres ingredientes */
+.recipe{display:grid; gap:10px}
+.ing{display:grid; grid-template-columns:44px 1fr; gap:12px; align-items:start; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:12px 14px}
+.ing .em{font-size:1.6rem; line-height:1}
+.ing p{margin:0}
+.label-bad,.label-ok{display:inline-block; font-weight:700; font-size:.9rem; padding:3px 10px; border-radius:999px; margin-bottom:8px}
+.label-bad{background:var(--bad-soft); color:var(--bad)}
+.label-ok{background:var(--accent-soft); color:var(--accent)}
+
+/* Apps */
+.appcard{display:grid; gap:2px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px}
+.appcard.pref{border:2px solid var(--accent)}
+.appcard .by{font-size:.86rem; color:var(--muted)}
+.seg{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--chat); padding:5px; border-radius:16px}
+.seg button{appearance:none; border:0; font:inherit; font-weight:700; color:var(--ink); background:transparent; border-radius:12px; padding:11px 6px; cursor:pointer; min-height:46px}
+.seg button[aria-selected="true"]{background:var(--surface); box-shadow:0 1px 0 var(--line)}
+.panel{margin-top:14px}
+.panel h4{font-family:"Bricolage Grotesque", "Avenir Next", "Trebuchet MS", sans-serif; font-size:1.05rem; margin:20px 0 10px}
+ul.pros li::before{content:"✓ "; color:var(--accent); font-weight:700}
+ul.cons li::before{content:"! "; color:var(--bad); font-weight:700}
+
+/* Inicio sencillo */
+.lead2{font-size:1.12rem; color:var(--muted); margin:12px 0 18px}
+.bigbtn{appearance:none; width:100%; text-align:left; border:0; cursor:pointer; font:inherit; background:var(--accent); color:var(--accent-ink); border-radius:22px; padding:22px 20px; display:grid; gap:6px; min-height:124px}
+.bigbtn:active{transform:scale(.99)}
+.bigbtn .t{font-family:"Bricolage Grotesque", "Avenir Next", "Trebuchet MS", sans-serif; font-size:1.6rem; font-weight:800; line-height:1.1}
+.bigbtn .s{opacity:.9}
+.progress7{display:flex; gap:6px; margin:0 0 16px}
+.progress7 span{flex:1; height:10px; border-radius:10px; background:var(--line)}
+.progress7 span.on{background:var(--accent)}
+.progress7 span.now{background:var(--accent); opacity:.35}
+.linkcard{display:flex; gap:14px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; min-height:76px}
+.linkcard .em{font-size:1.8rem}
+.path2{list-style:none; margin:0; padding:0}
+.path2 li{border-bottom:1px solid var(--line)}
+.path2 li:last-child{border-bottom:0}
+.path2 a{display:flex; align-items:center; gap:14px; padding:14px 0; min-height:62px; color:var(--ink); text-decoration:none}
+.path2 .st{flex:0 0 36px; height:36px; border-radius:50%; display:grid; place-items:center; font-weight:700; border:2px solid var(--line); color:var(--muted); background:var(--surface)}
+.path2 li.done .st{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.path2 li.now .st{border-color:var(--accent); color:var(--accent)}
+.path2 .tt{flex:1; font-weight:700}
+.path2 .lab{font-size:.88rem; color:var(--muted)}
+.path2 li.now .lab{color:var(--accent); font-weight:700}
+.foot2{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:30px}
+.textbtn{appearance:none; background:none; border:0; font:inherit; font-size:.95rem; color:var(--muted); text-decoration:underline; padding:10px 0; cursor:pointer}
+.howto{margin-top:16px; padding-top:14px; border-top:1px solid var(--line)}
+.howto ol.steps li{padding-bottom:10px; font-size:.95rem}
+
+/* Elecciones */
+.chips{display:flex; flex-wrap:wrap; gap:10px}
+.chip{appearance:none; font:inherit; cursor:pointer; background:var(--surface); color:var(--ink); border:1.5px solid var(--line); border-radius:999px; padding:11px 16px; min-height:46px; text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink); border-color:var(--accent)}
+input[type=text],textarea{width:100%; font:inherit; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:13px 14px}
+textarea{min-height:120px; resize:vertical}
+input[type=text]:focus,textarea:focus{outline:none; border-color:var(--accent)}
+.dots{display:flex; gap:6px; margin:6px 0 22px}
+.dots span{height:6px; flex:1; border-radius:6px; background:var(--line)}
+.dots span.on{background:var(--accent)}
+
+/* Recorrido */
+.path{list-style:none; margin:0; padding:0}
+.path li{display:flex; align-items:center; gap:14px; padding:12px 0; border-bottom:1px solid var(--line)}
+.path li:last-child{border-bottom:0}
+.path .st{flex:0 0 34px; height:34px; border-radius:50%; display:grid; place-items:center; font-weight:700; border:2px solid var(--line); color:var(--muted); background:var(--surface)}
+.path li.done .st{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.path li.now .st{border-color:var(--accent); color:var(--accent)}
+.path a{color:var(--ink); text-decoration:none; font-weight:700; flex:1}
+.path .min{color:var(--muted); font-size:.88rem}
+
+.bar{height:10px; border-radius:10px; background:var(--line); overflow:hidden}
+.bar > i{display:block; height:100%; background:var(--accent); border-radius:10px}
+.duo{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+.duo .card{display:flex; flex-direction:column; gap:6px; text-decoration:none; color:var(--ink)}
+.duo .card .em{font-size:1.6rem}
+
+/* Test */
+.q{margin-top:18px}
+.q h3{margin-bottom:10px; font-size:1.05rem; line-height:1.3}
+.opt{display:block; width:100%; text-align:left; appearance:none; font:inherit; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; cursor:pointer}
+.opt.right{border-color:var(--accent); background:var(--accent-soft)}
+.opt.wrong{border-color:var(--bad); background:var(--bad-soft)}
+.why{font-size:.95rem; padding:10px 2px 0}
+
+/* Ideas */
+.idea{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px}
+.idea h3{margin-bottom:6px}
+.idea .prompt{margin:10px 0}
+.idea.tried{border-color:var(--accent)}
+.tag{display:inline-block; font-size:.85rem; color:var(--muted); margin-bottom:6px}
+
+/* Revisión */
+.check{display:grid; grid-template-columns:28px 1fr; gap:8px; padding:8px 0; border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check .mk{font-weight:700}
+.check.yes .mk{color:var(--accent)}
+.check.no .mk{color:var(--bad)}
+.score{display:flex; gap:6px; margin:6px 0 12px}
+.score span{width:22px; height:22px; border-radius:50%; background:var(--line)}
+.score span.on{background:var(--accent)}
+
+.diary li{font-size:.95rem}
+.diary time{display:block; font-size:.8rem; color:var(--muted)}
+.foot{display:flex; gap:10px; flex-wrap:wrap; margin-top:36px}
+.foot .btn{flex:1 1 140px; min-height:44px; font-size:.95rem}
+
+.toast{position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%); background:var(--ink); color:var(--bg); padding:12px 18px; border-radius:14px; font-size:.95rem; max-width:calc(100% - 36px); z-index:20; opacity:0; pointer-events:none; transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* Bienvenida */
+.hero{padding-top:34px}
+.hero h1{font-size:clamp(2.6rem, 13vw, 3.7rem); margin-bottom:16px}
+.hero .lead{font-size:1.12rem; color:var(--muted); margin-bottom:24px; max-width:32ch}
+[hidden]{display:none !important}
+
+/* Chat con IA */
+.chat:empty{display:none}
+.aichat textarea{min-height:70px}
+.bubble.ai.muted{color:var(--muted)}
+.sandbox{margin-top:14px}
+.aicard{background:var(--surface); border:1px solid var(--line); border-radius:20px; padding:18px}
+.aicard h3{margin-bottom:6px}
+.badge{display:inline-block; font-size:.82rem; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--accent-soft); color:var(--accent)}
+.badge.warm{background:var(--tip); color:var(--ink)}
+
+/* Especializaciones */
+.tracks{display:grid; gap:12px}
+.trackcard{display:grid; grid-template-columns:48px 1fr; gap:14px; align-items:center; text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; min-height:84px}
+.trackcard.mine{border:2px solid var(--accent)}
+.trackcard.locked{opacity:.55}
+.trackcard .logo{width:48px; height:48px; border-radius:14px; display:grid; place-items:center; font-family:"Bricolage Grotesque", sans-serif; font-weight:800; font-size:1.2rem; color:#fff}
+.trackcard .mini{height:6px; border-radius:6px; background:var(--line); overflow:hidden; margin-top:8px}
+.trackcard .mini i{display:block; height:100%; background:var(--accent)}
+.logo.chatgpt{background:#10A37F} .logo.gemini{background:#4A6CF7} .logo.claude{background:#B4572F} .logo.base{background:var(--accent)}
+
+/* Entrenador */
+.mission{background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px; text-align:left; width:100%; font:inherit; color:var(--ink); cursor:pointer; display:grid; gap:4px}
+.mission.done{border-color:var(--accent)}
+.mission .lv{font-size:.85rem; color:var(--muted)}
+.compare2{display:grid; gap:12px}
+.compare2 .card h3{margin-bottom:8px; font-size:1rem}
+.compare2 .ans{white-space:pre-line; font-size:.95rem}
+.fixopt{display:block; width:100%; text-align:left; appearance:none; font:inherit; color:var(--ink); background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px; cursor:pointer}
+.fixopt.right{border-color:var(--accent); background:var(--accent-soft)}
+.fixopt.wrong{border-color:var(--bad); background:var(--bad-soft)}
+
+/* Panel */
+.panel-wide{max-width:1100px; margin:0 auto}
+.kpis{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px}
+.kpi .n{font-family:"Bricolage Grotesque", sans-serif; font-size:2.2rem; font-weight:800; line-height:1}
+.kpi .l{color:var(--muted); margin-top:6px; font-size:.95rem}
+.pgrid{display:grid; gap:14px; margin-top:14px}
+.hbars{display:grid; gap:10px}
+.hbar{display:grid; grid-template-columns:minmax(110px, 40%) 1fr auto; gap:10px; align-items:center; font-size:.92rem}
+.hbar .track{height:10px; border-radius:10px; background:var(--line); overflow:hidden}
+.hbar .track i{display:block; height:100%; background:var(--accent); border-radius:10px}
+.hbar .v{font-variant-numeric:tabular-nums; color:var(--muted); min-width:48px; text-align:right}
+.fbrow{display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:.92rem}
+.fbrow:last-child{border-bottom:0}
+.pill{display:inline-block; padding:2px 10px; border-radius:999px; font-weight:700; font-size:.88rem}
+.pill.up{background:var(--accent-soft); color:var(--accent)}
+.pill.down{background:var(--bad-soft); color:var(--bad)}
+.note{padding:10px 0; border-bottom:1px solid var(--line); font-size:.95rem}
+.note:last-child{border-bottom:0}
+.note .who{font-size:.82rem; color:var(--muted)}
+.tablewrap{overflow-x:auto}
+table.students{width:100%; border-collapse:collapse; font-size:.93rem}
+table.students th,table.students td{text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); white-space:nowrap}
+table.students th{color:var(--muted); font-size:.85rem}
+table.students td.num,table.students th.num{text-align:right; font-variant-numeric:tabular-nums}
+table.students tr.main{cursor:pointer}
+table.students tr.detail td{white-space:normal; background:var(--bg)}
+.dots7{display:flex; gap:3px}
+.dots7 span{width:11px; height:11px; border-radius:3px; background:var(--line)}
+.dots7 span.on{background:var(--accent)}
+.aiout{white-space:pre-line; background:var(--accent-soft); border-radius:14px; padding:14px; font-size:.95rem}
+@media (min-width:860px){
+  .panel-wide{padding:0 12px}
+  .kpis{grid-template-columns:repeat(4, minmax(0,1fr))}
+  .pgrid.two{grid-template-columns:1fr 1fr}
+}
+.wrap.wide{max-width:1100px}
+
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+'use strict';
+var TUTOR = 'Fran';            // Nombre que verá tu amigo en los avisos
+var AI_DAILY_LIMIT = 40;       // Preguntas a la IA por día y dispositivo (protege la cuota gratuita)
+
+/* ---------- Estado guardado en este navegador ---------- */
+var KEY = 'iadia-v2';
+function blank(){ return {profile:null, done:{}, useful:{}, tried:{}, diary:[], aiIdeas:[], quiz:{}, comentarios:{}, dudas:[], misiones:{}}; }
+function load(){
+  try{
+    var r = localStorage.getItem(KEY);
+    if(r) return JSON.parse(r);
+    var old = localStorage.getItem('iadia-v1');   // versión anterior: pasamos las lecciones 1-7 al curso base
+    if(old){ var o = JSON.parse(old); ['done','useful','quiz','comentarios'].forEach(function(f){ var m = {}; Object.keys(o[f] || {}).forEach(function(k){ m[/^\d$/.test(k) ? 'b' + k : k] = o[f][k]; }); o[f] = m; }); return o; }
+  }catch(e){}
+  return null;
+}
+var S = Object.assign(blank(), load() || {});
+function save(){ S.actualizado = Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} cloudPush(); }
+function payload(){
+  var p = S.profile || {};
+  return {
+    nombre:String(p.name || 'Sin nombre').slice(0, 40),
+    perfil:{interests:p.interests || [], casa:p.casa || '', app:p.app || '', meta:p.meta || ''},
+    lecciones:S.done || {}, utilidad:S.useful || {}, retos:S.tried || {},
+    diario:(S.diary || []).slice(-100), quiz:S.quiz || {}, comentarios:S.comentarios || {},
+    dudas:(S.dudas || []).slice(-60), misiones:S.misiones || {},
+    visitas:S.visitas || 0, ultimaVisita:S.ultimaVisita || Date.now(),
+    actualizado:S.actualizado || Date.now(), creado:S.creado || Date.now(), version:2
+  };
+}
+function cloudPush(){ if(S.profile && window.__cloud && window.__cloud.save) window.__cloud.save(payload()); }
+
+/* ---------- Utilidades DOM: todo el texto entra como texto ---------- */
+function h(tag, props){
+  var el = document.createElement(tag);
+  if(props){ for(var k in props){ var v = props[k]; if(v == null || v === false) continue;
+    if(k === 'class') el.className = v;
+    else if(k.indexOf('on') === 0 && typeof v === 'function') el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v); } }
+  for(var i = 2; i < arguments.length; i++) append(el, arguments[i]);
+  return el;
+}
+function append(el, c){
+  if(c == null || c === false) return;
+  if(Array.isArray(c)){ c.forEach(function(x){ append(el, x); }); return; }
+  el.append(c.nodeType ? c : document.createTextNode(String(c)));
+}
+function rt(str){
+  var f = document.createDocumentFragment();
+  String(str).split(/(\*\*[^*]+\*\*)/).forEach(function(p){
+    if(/^\*\*[^*]+\*\*$/.test(p)) f.append(h('strong', null, p.slice(2, -2)));
+    else if(p) f.append(document.createTextNode(p));
+  });
+  return f;
+}
+function plain(str){ return String(str).replace(/\*\*/g, ''); }
+function promptNodes(str){
+  var f = document.createDocumentFragment();
+  String(str).split(/(\[[^\]]+\])/).forEach(function(p){
+    if(/^\[[^\]]+\]$/.test(p)) f.append(h('mark', {class:'fill'}, p));
+    else if(p) f.append(document.createTextNode(p));
+  });
+  return f;
+}
+function aiNodes(t){
+  t = String(t || '').replace(/^#{1,6}\s*/gm, '').replace(/^\s*[\*\-]\s+/gm, '• ')
+    .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1$2').replace(/\n{3,}/g, '\n\n').trim();
+  return rt(t);
+}
+var toastTimer;
+function toast(msg){ var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
+function copyText(text){
+  var okMsg = 'Copiado. Pégalo en tu app de IA.', failMsg = 'No se ha podido copiar. Mantén el dedo sobre el texto para seleccionarlo.';
+  function fallback(){
+    try{ var ta = h('textarea', {readonly:true, style:'position:fixed;top:0;left:0;opacity:0'}, text);
+      document.body.append(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove(); toast(ok ? okMsg : failMsg);
+    }catch(e){ toast(failMsg); }
+  }
+  try{ navigator.clipboard.writeText(text).then(function(){ toast(okMsg); }, fallback); }catch(e){ fallback(); }
+}
+function backIcon(){ var s = document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox','0 0 24 24'); s.setAttribute('fill','none'); s.setAttribute('stroke','currentColor'); s.setAttribute('stroke-width','2.4'); s.setAttribute('stroke-linecap','round'); s.setAttribute('aria-hidden','true'); var p = document.createElementNS('http://www.w3.org/2000/svg','path'); p.setAttribute('d','M15 5l-7 7 7 7'); s.append(p); return s; }
+function fmtDay(ts){ return ts ? new Date(ts).toLocaleDateString('es-ES', {day:'numeric', month:'short'}) : ''; }
+function fmtDate(ts){ return ts ? new Date(ts).toLocaleString('es-ES', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '—'; }
+
+/* ---------- Perfil ---------- */
+var INTERESTS = [
+  {id:'cocina', label:'Cocinar y comer bien', emoji:'🍳'},
+  {id:'hijos', label:'Hijos y familia', emoji:'🧒'},
+  {id:'viajes', label:'Viajes y escapadas', emoji:'🧳'},
+  {id:'papeleo', label:'Papeleo y trámites', emoji:'📄'},
+  {id:'compras', label:'Compras y ahorro', emoji:'🛒'},
+  {id:'salud', label:'Salud y deporte', emoji:'🚶'},
+  {id:'aficiones', label:'Aficiones y aprender', emoji:'🎨'},
+  {id:'casa', label:'Casa y bricolaje', emoji:'🔧'}
+];
+var CASA = [
+  {id:'uno', label:'Vivo sin nadie más', ctx:'Vivo sin nadie más en casa'},
+  {id:'dos', label:'En pareja', ctx:'En casa somos dos adultos'},
+  {id:'familia', label:'Familia con hijos', ctx:'En casa somos una familia con hijos'},
+  {id:'comparto', label:'Comparto piso', ctx:'Comparto piso'},
+  {id:'mayores', label:'Con familiares mayores', ctx:'Vivo con familiares mayores'}
+];
+var METAS = [
+  {id:'tiempo', label:'Ahorrar tiempo'},
+  {id:'organizar', label:'Organizarme mejor'},
+  {id:'aprender', label:'Aprender cosas nuevas'},
+  {id:'curiosidad', label:'Pura curiosidad'}
+];
+function P(){ return S.profile || {name:'', interests:[], casa:'', app:'nose', meta:''}; }
+function ctx(){ var c = CASA.find(function(x){ return x.id === P().casa; }); return c ? c.ctx : '[Cuéntale quién vive en tu casa]'; }
+function mainInterest(){ return P().interests[0] || 'cocina'; }
+function interestOf(id){ return INTERESTS.find(function(x){ return x.id === id; }) || INTERESTS[0]; }
+function joinEs(a){ if(!a.length) return ''; if(a.length === 1) return a[0]; return a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; }
+function profileSummary(){
+  var p = P(), m = METAS.find(function(x){ return x.id === p.meta; });
+  return {nombre:p.name || '', situacion_en_casa:ctx(), intereses:p.interests.map(function(i){ return interestOf(i).label; }), objetivo:m ? m.label : '', app_principal:APPS[p.app] ? APPS[p.app].name : 'aún no lo sabe'};
+}
+
+/* ---------- Apps ---------- */
+var APPS = {
+  chatgpt:{name:'ChatGPT', by:'de OpenAI', url:'https://chatgpt.com', desc:'La más conocida. Muy completa y sencilla para empezar.',
+    install:['En el iPhone abre App Store; en Android, Google Play.','Busca «ChatGPT» y comprueba que el desarrollador es **OpenAI**: hay imitaciones con nombres parecidos.','Pulsa Obtener o Instalar. Es gratis.','Si prefieres el ordenador, entra en chatgpt.com desde el navegador.'],
+    start:['Abre la app y pulsa la opción de registrarte.','Usa tu correo o tu cuenta de Google, Apple o Microsoft.','Si te llega un correo o un código, confírmalo.','Escribe en la caja de abajo. El micrófono sirve para dictar y el botón de ondas abre una conversación hablada.'],
+    best:['Uso general: es la todoterreno y la que más gente usa, así que hay muchos tutoriales.','Crear imágenes a partir de una descripción: una felicitación, un dibujo para los niños.','Conversaciones por voz muy naturales.','Puede recordar tus gustos entre conversaciones si activas la memoria.'],
+    limits:['La versión gratuita tiene un límite de uso del modelo más potente. Al pasarlo, responde con uno más sencillo o toca esperar.','Algunas funciones solo están en los planes de pago.','Por defecto, tus conversaciones pueden usarse para mejorar el servicio. Se puede desactivar en los ajustes de datos.']},
+  gemini:{name:'Gemini', by:'de Google', url:'https://gemini.google.com', desc:'Cómoda si ya usas Gmail, Google Fotos o un móvil Android.',
+    install:['En muchos móviles Android ya viene instalada. Si no, búscala en Google Play como «Google Gemini».','En el iPhone, búscala en App Store como «Google Gemini» y comprueba que el desarrollador es **Google**.','En el ordenador, entra en gemini.google.com.'],
+    start:['Abre la app y entra con tu cuenta de Google, la misma de Gmail.','Acepta las condiciones y decide qué permisos le das.','Escribe, o pulsa el micrófono para hablar. En muchos móviles, el modo Live permite charlar en voz alta e incluso enseñarle lo que ve la cámara.'],
+    best:['Si usas Gmail, Google Calendar, Maps o YouTube: con tu permiso puede consultarlos por ti.','Preguntas de actualidad, porque se apoya en el buscador de Google.','Crear imágenes y retocar tus fotos.','En Android puede hacer de asistente del móvil.'],
+    limits:['Para sacarle todo el partido te pide acceso a tus apps de Google: piensa bien qué permites.','Google avisa de que algunas conversaciones pueden revisarlas personas para mejorar el servicio, así que no escribas nada confidencial. Se gestiona en los ajustes de actividad.','Algunas funciones dependen del país, del móvil o del plan de pago.','Aunque busque en Google, también puede equivocarse.']},
+  claude:{name:'Claude', by:'de Anthropic', url:'https://claude.ai', desc:'Destaca escribiendo y explicando las cosas con calma.',
+    install:['Busca «Claude» en App Store o Google Play y comprueba que el desarrollador es **Anthropic**.','Pulsa Obtener o Instalar. Es gratis.','En el ordenador, entra en claude.ai.'],
+    start:['Abre la app y crea tu cuenta con tu correo o con Google o Apple.','Te llegará un enlace o un código al correo para confirmarla.','Escribe en la caja de abajo. Con el «+» puedes adjuntar fotos y documentos, y también tiene modo voz.'],
+    best:['Escribir con buen tono: cartas, reclamaciones, mensajes delicados o unas palabras para una celebración.','Entender documentos largos: contratos, manuales o circulares del colegio en PDF.','Crear pequeñas herramientas, como una lista de la compra interactiva o un juego para los niños.'],
+    limits:['El plan gratuito tiene un límite de mensajes que se nota antes si trabajas con documentos largos. Cuando se acaba, toca esperar unas horas.','No crea imágenes como fotos o dibujos.','Algunas funciones avanzadas solo están en los planes de pago.']}
+};
+function appLinks(only){
+  var pref = only || P().app, keys = only ? [only] : ['chatgpt','gemini','claude'];
+  if(APPS[pref]) keys.sort(function(a, b){ return (b === pref) - (a === pref); });
+  return h('div', {class:'apps'}, keys.map(function(k){
+    return h('a', {href:APPS[k].url, target:'_blank', rel:'noopener', class:k === pref ? 'pref' : null}, 'Abrir ' + APPS[k].name);
+  }));
+}
+
+/* ---------- Escenarios según el interés principal ---------- */
+var SCEN = {
+  cocina:{bad:'recetas para cenar', good:function(c){ return c + '. Dame un menú de cenas para 5 días, rápidas (menos de 30 minutos) y con ingredientes de supermercado. Ponlo en una lista y al final añade la lista de la compra.'; },
+    ai:'Aquí tienes el menú:\n• Lunes: tortilla de calabacín con ensalada\n• Martes: pasta con atún y tomate\n• Miércoles: salmón al horno con patata\n• Jueves: crema de verduras y huevos revueltos\n• Viernes: pizzas caseras con pan de pita\n\nLista de la compra: huevos, calabacín, pasta, atún, tomate triturado, salmón, patatas…',
+    follow:'Cambia el salmón, que en casa no gusta mucho el pescado', followReply:'Hecho. El miércoles pasa a ser pollo al horno con patata y pimientos. He quitado el salmón de la lista de la compra y he añadido pollo y pimientos.'},
+  hijos:{bad:'fracciones explicación', good:function(c){ return c + '. Mi hijo de [edad] años no entiende las fracciones. Explícamelas con un ejemplo de pizza para que yo se lo pueda contar, en 5 frases sencillas.'; },
+    ai:'Imagina una pizza cortada en 4 trozos iguales.\n1. Cada trozo es «un cuarto» y se escribe 1/4.\n2. El número de abajo dice en cuántos trozos cortamos la pizza.\n3. El de arriba dice cuántos trozos cogemos.\n4. Si te comes 3 trozos, te has comido 3/4.\n5. Si la cortamos en 8, los trozos son más pequeños: 1/8 es menos que 1/4.',
+    follow:'Ahora invéntate 3 ejercicios fáciles para practicar con él', followReply:'Claro:\n1. Una tarta en 6 trozos. Te comes 2. ¿Qué fracción te has comido?\n2. ¿Qué es más grande, 1/2 o 1/3 de una pizza?\n3. Dibuja una tableta de 8 onzas y colorea 5/8.\nSoluciones: 2/6, 1/2 y 5 onzas coloreadas.'},
+  viajes:{bad:'viaje barato', good:function(c){ return c + '. Quiero hacer una escapada de 2 días en coche desde [tu ciudad] en primavera, con poco presupuesto. Propón 3 destinos con un plan sencillo para cada uno, en una lista.'; },
+    ai:'(Ejemplo saliendo desde Madrid)\n• Segovia: acueducto, alcázar y paseo por la muralla.\n• Sigüenza: castillo, catedral y ruta por el pinar.\n• Cuenca: Casas Colgadas y la Ciudad Encantada.\n¿Te preparo el plan detallado de alguna?',
+    follow:'Me quedo con Cuenca. Voy con perro: ¿qué tengo que tener en cuenta?', followReply:'Buena elección. Busca alojamientos que admitan perros (los buscadores tienen ese filtro), lleva agua porque en la Ciudad Encantada hace bastante sol, y confirma en su web oficial si dejan entrar con perro: las normas cambian.'},
+  papeleo:{bad:'carta hacienda qué significa', good:function(){ return 'Me ha llegado una carta de [organismo] y no la entiendo. Te copio el texto sin mis datos personales. Explícame en palabras sencillas qué me piden, qué plazo tengo y qué tengo que hacer, en 3 puntos.'; },
+    ai:'Te lo resumo:\n1. Qué te piden: un justificante de un gasto que declaraste.\n2. Plazo: 10 días hábiles desde que recibiste la carta.\n3. Qué hacer: enviarlo por internet con tu certificado digital o Cl@ve, o llevarlo en persona con cita previa.\nSi tienes dudas, confírmalo con un gestor o en la propia oficina.',
+    follow:'Escríbeme un texto corto para acompañar el justificante', followReply:'Aquí lo tienes:\n«En respuesta a su requerimiento con referencia [número], adjunto el justificante solicitado. Quedo a su disposición para cualquier aclaración. Atentamente, [tu nombre].»'},
+  compras:{bad:'freidora de aire buena', good:function(c){ return c + '. Quiero comprar una freidora de aire por menos de [precio] €. Explícame en qué tengo que fijarme y qué preguntas hacerme antes de comprar, en una lista corta.'; },
+    ai:'Fíjate en esto:\n• Capacidad: unos 4 litros para 2 personas; 5,5 o más para 4.\n• Cesta fácil de limpiar y apta para lavavajillas.\n• Tamaño: mide antes el hueco de tu encimera.\n• Garantía y opiniones de otros compradores.\nPregúntate: ¿cuántas veces a la semana la usarás? ¿Necesitas dos cestas?',
+    follow:'Somos 4 y tengo poco espacio en la encimera. ¿Qué tamaño me conviene?', followReply:'Para 4 personas, una de unos 5,5 litros con una sola cesta suele ser el mejor equilibrio: cabe comida para todos y ocupa menos que las de doble cesta. Mide el hueco y compáralo con las medidas de la ficha del producto.'},
+  salud:{bad:'rutina ejercicio', good:function(){ return 'Tengo [edad] años y hace tiempo que no hago deporte. Propón un plan de paseos para 4 semanas, empezando suave, 3 días por semana. Ponlo en una tabla.'; },
+    ai:'Semana 1: 3 paseos de 20 minutos a ritmo cómodo.\nSemana 2: 3 paseos de 25 minutos, el último algo más rápido.\nSemana 3: 3 paseos de 30 minutos con un par de cuestas suaves.\nSemana 4: 3 paseos de 35 minutos.\n(En la app lo verías en forma de tabla). Si tienes alguna dolencia, coméntalo antes con tu médico.',
+    follow:'Me cuesta ser constante. ¿Algún truco?', followReply:'Tres trucos:\n1. Apúntalo en el calendario, como una cita.\n2. Busca compañía: un amigo o un pódcast que solo escuches paseando.\n3. Si un día no puedes, haz 10 minutos: lo importante es no romper la costumbre.'},
+  aficiones:{bad:'aprender fotografía', good:function(){ return 'Quiero empezar a [afición, por ejemplo: hacer fotos con el móvil]. Soy principiante total. Dame un plan de 7 días, 15 minutos al día, con un ejercicio cada día.'; },
+    ai:'(Ejemplo con fotos con el móvil)\nDía 1: activa la cuadrícula y coloca lo importante en un tercio.\nDía 2: fotografía la misma taza con luz de ventana y con luz de lámpara.\nDía 3: 10 fotos desde la altura de un niño.\nDía 4: retratos con el modo retrato.\nDía 5: solo blanco y negro.\nDía 6: edita 3 fotos con el editor del móvil.\nDía 7: elige tus 5 mejores y piensa por qué.',
+    follow:'El día 2 no lo entiendo, explícamelo más fácil', followReply:'Se trata de ver cómo cambia una foto según la luz. Haz una foto de una taza junto a la ventana de día y otra igual por la noche con la lámpara. Compáralas: la de la ventana suele salir más suave y bonita. Así aprendes a buscar buena luz.'},
+  casa:{bad:'grifo gotea', good:function(){ return 'Tengo un grifo de cocina que gotea. No tengo experiencia en bricolaje. Explícame paso a paso qué puede ser, qué herramientas necesito y cuándo es mejor llamar a un fontanero.'; },
+    ai:'Lo más habitual es que esté gastado el cartucho o una junta.\n1. Cierra las llaves de paso de debajo del fregadero.\n2. Quita el tapón de la maneta y desenrosca el tornillo.\n3. Saca el cartucho y llévalo a la ferretería para comprar uno igual.\nNecesitas destornillador, llave inglesa y un trapo.\nLlama a un fontanero si gotea por la base o bajo el fregadero, o si las llaves de paso no cierran bien.',
+    follow:'¿Y si no sé qué tipo de grifo tengo?', followReply:'Hazle una foto y envíamela: te digo qué tipo es y qué pieza suele llevar. También puedes buscar la marca grabada en el grifo y preguntar en la ferretería.'}
+};
+function scen(){ return SCEN[mainInterest()] || SCEN.cocina; }
+
+/* ---------- Banco de retos ---------- */
+var IDEAS = {
+  cocina:[
+    {t:'Menú semanal con lista de la compra', p:function(c){ return c + '. Hazme un menú de comidas y cenas de lunes a viernes, sencillo y variado, y al final la lista de la compra ordenada por secciones del súper.'; }},
+    {t:'Cena con lo que hay en la nevera', p:function(){ return 'Tengo en la nevera [lo que tengas, por ejemplo: huevos, un calabacín y queso]. Dame 3 ideas de cena en menos de 20 minutos y los pasos de la que sea más fácil.'; }},
+    {t:'Aprovechar las sobras', p:function(){ return 'Me han sobrado [las sobras que tengas]. Dame 3 recetas para aprovecharlas mañana sin que parezca que repetimos.'; }}],
+  hijos:[
+    {t:'Explicar los deberes', p:function(){ return 'Mi hijo o hija de [edad] años está estudiando [tema]. Explícamelo a mí primero en 5 frases sencillas y dame un ejemplo para contárselo.'; }},
+    {t:'Plan para una tarde de lluvia', p:function(c){ return c + '. Hoy llueve y los niños tienen [edades] años. Dame 5 planes para hacer en casa con lo que suele haber en cualquier casa.'; }},
+    {t:'Cuento para dormir a medida', p:function(){ return 'Inventa un cuento de 5 minutos para un niño o niña de [edad] años al que le encantan [sus cosas favoritas]. Que tenga un mensaje sobre compartir.'; }}],
+  viajes:[
+    {t:'Escapada de fin de semana', p:function(c){ return c + '. Propón 3 escapadas de fin de semana a menos de [horas] horas de [tu ciudad], con un plan sencillo para cada una y un presupuesto aproximado.'; }},
+    {t:'Lista para hacer la maleta', p:function(){ return 'Me voy [número] días a [destino] en [mes]. Hazme una lista para la maleta, separada por ropa, aseo, documentos y otros.'; }},
+    {t:'Qué ver en un día', p:function(){ return 'Voy a pasar un día en [ciudad]. Organízame un recorrido a pie con lo imprescindible, una zona para comer y un plan alternativo si llueve.'; }}],
+  papeleo:[
+    {t:'Entender una carta oficial', p:function(){ return 'Te copio una carta que he recibido (he quitado mis datos personales). Explícame qué me piden, qué plazo tengo y qué tengo que hacer, con palabras sencillas: [pega aquí el texto].'; }},
+    {t:'Escribir una reclamación', p:function(){ return 'Quiero reclamar a [empresa] porque [qué ha pasado]. Escríbeme un mensaje educado pero firme, de pocas líneas, pidiendo [lo que quieres conseguir].'; }},
+    {t:'Preparar una gestión', p:function(){ return 'Tengo que hacer [trámite] en [sitio: el banco, el ayuntamiento…]. ¿Qué documentos suelen pedir y qué preguntas debería llevar apuntadas? Luego lo confirmaré en su web.'; }}],
+  compras:[
+    {t:'Pensar antes de comprar', p:function(){ return 'Quiero comprar [producto] por menos de [precio] €. ¿En qué me tengo que fijar y qué preguntas debo hacerme antes? Dámelo en una lista corta.'; }},
+    {t:'Idea de regalo', p:function(){ return 'Busco un regalo para [persona], que tiene [edad] años y le gusta [sus aficiones]. Dame 5 ideas por menos de [precio] €, con una frase de por qué encaja.'; }},
+    {t:'Ahorrar en la compra', p:function(c){ return c + '. Gastamos unos [cantidad] € a la semana en el supermercado. Dame 8 ideas concretas para gastar menos sin comer peor.'; }}],
+  salud:[
+    {t:'Empezar a moverse', p:function(){ return 'Tengo [edad] años y llevo tiempo sin hacer ejercicio. Propón un plan de 4 semanas para empezar a moverme poco a poco, 3 días por semana.'; }},
+    {t:'Desayunos rápidos', p:function(c){ return c + '. Dame 7 ideas de desayunos sanos que se preparen en menos de 5 minutos, con una lista de la compra.'; }},
+    {t:'Preparar la consulta médica', p:function(){ return 'Tengo cita con el médico por [motivo]. Ayúdame a preparar una lista de preguntas para no olvidarme de nada.'; }}],
+  aficiones:[
+    {t:'Aprender algo en 7 días', p:function(){ return 'Quiero aprender lo básico de [afición]. Soy principiante. Dame un plan de 7 días, 15 minutos al día, con un ejercicio cada día.'; }},
+    {t:'Qué ver o leer ahora', p:function(){ return 'Me han gustado [3 series, películas o libros]. Recomiéndame 5 parecidos y dime en una frase por qué me pueden gustar.'; }},
+    {t:'Practicar un idioma', p:function(){ return 'Quiero practicar [idioma]. Háblame en ese idioma de forma sencilla, corrígeme los errores y explícamelos en español.'; }}],
+  casa:[
+    {t:'Arreglar una pequeña avería', p:function(){ return 'En casa [describe el problema]. No tengo experiencia en bricolaje. Explícame paso a paso qué puede ser, qué necesito y cuándo es mejor llamar a un profesional.'; }},
+    {t:'Plan de limpieza semanal', p:function(c){ return c + '. Hazme un plan de limpieza de 15 minutos al día, repartido entre quienes vivimos en casa, en una tabla por días.'; }},
+    {t:'Ordenar un armario', p:function(){ return 'Quiero ordenar [armario, trastero o habitación] y no sé por dónde empezar. Dame un plan en 5 pasos para hacerlo en una tarde.'; }}]
+};
+function ideaPrompt(it, i){ return IDEAS[it][i].p(ctx()); }
+
+/* ---------- Curso base ---------- */
+var BASE = [
+  {id:'b1', title:'Qué es eso de la IA', min:4,
+    blocks:function(){ return [
+      {t:'p', x:'Una IA como ChatGPT, Gemini o Claude es un programa al que le escribes (o le hablas) como a una persona, y te responde. Ha leído muchísimo, así que sabe un poco de casi todo: cocina, trámites, idiomas, viajes…'},
+      {t:'p', x:'Piensa en ella como en un **asistente muy listo pero recién llegado**: sabe mucho en general, pero no sabe nada de ti hasta que se lo cuentas.'},
+      {t:'chat', msgs:[{who:'me', x:'¿Qué puedo cenar hoy si tengo huevos, patatas y un calabacín?'},{who:'ai', x:'¡Buena combinación! Una tortilla de patata con calabacín: pela y corta todo en láminas finas, póchalo en aceite a fuego medio unos 20 minutos, escúrrelo, mézclalo con 4 huevos batidos y cuájala por los dos lados. ¿Quieres una opción más ligera?'}]},
+      {t:'list', title:'En qué te puede echar una mano', items:['Explicarte cosas difíciles con palabras sencillas.','Escribir mensajes, cartas o reclamaciones por ti.','Organizar planes: menús, viajes, la semana.','Darte ideas cuando no sabes por dónde empezar.']},
+      {t:'tip', ic:'⚠️', x:'**Puede equivocarse, y cuando lo hace suena igual de segura.** Para lo importante (salud, dinero, trámites) úsala para entender y prepararte, pero confírmalo con quien sepa.'}
+    ]; },
+    sandboxOnly:true,
+    tryTitle:'Habla con una IA aquí mismo',
+    tryIt:function(){ return 'Hola, es la primera vez que hablo con una IA. ' + ctx() + '. ¿Qué cosas sencillas puedes hacer por mí en casa? Dímelo en 5 puntos cortos.'; },
+    after:'De momento solo mira y lee: todavía no necesitas tener nada instalado. En la siguiente lección pondrás la IA en tu móvil, paso a paso, y le harás tu primera pregunta.',
+    quiz:[
+      {q:'Le preguntas algo y te responde muy segura. ¿Significa que es correcto?', o:['Sí, si lo dice tan segura es que es verdad','No necesariamente: puede equivocarse aunque suene convencida','Solo se equivoca si le escribo con faltas'], ok:1, why:'Las IA a veces se inventan datos con total seguridad. Por eso, en lo importante, siempre se comprueba.'},
+      {q:'¿Qué sabe la IA de ti cuando empiezas a hablar con ella?', o:['Lo sabe todo gracias a mi móvil','Al principio nada: solo lo que yo le cuente','Lo que haya en mis fotos'], ok:1, why:'Cuanto mejor le expliques tu situación, mejor te ayudará. Algunas apps pueden recordar cosas de otras conversaciones si tú lo activas.'}]},
+  {id:'b2', title:'Elige tu IA y empieza', min:8,
+    blocks:function(){ return [
+      {t:'p', x:'Las tres más conocidas tienen **app gratuita** para iPhone y Android, y también se pueden usar desde el navegador. Se parecen mucho: puedes empezar con cualquiera y cambiar cuando quieras.'},
+      {t:'p', x:'Toca cada una para ver cómo se instala, cómo empezar, para qué va mejor y qué limitaciones tiene.'},
+      {t:'appguide'},
+      {t:'choose'},
+      {t:'steps', title:'Funciona igual en las tres', items:['Escribe en la caja de abajo, igual que en WhatsApp, y envía.','Si no te apetece escribir, pulsa el micrófono y dicta.','Para cambiar de tema, abre una conversación nueva (suele ser un lápiz o un «+»).','Tus conversaciones anteriores quedan guardadas en el menú lateral.']},
+      {t:'tip', ic:'💡', x:'La versión gratuita sobra para empezar. **No pagues nada** hasta que la uses a menudo y sepas para qué. Estas apps cambian a menudo, así que algún botón puede llamarse un poco distinto.'}
+    ]; },
+    tryTitle:'Tu primera pregunta en la app',
+    tryIt:function(){ var ints = P().interests.map(function(i){ return interestOf(i).label.toLowerCase(); }); return 'Hola' + (P().name ? ', me llamo ' + P().name : '') + ' y es la primera vez que uso una IA. ' + ctx() + '. Me interesa sobre todo: ' + (joinEs(ints) || '[lo que te interese]') + '. Dime 5 cosas concretas que puedes hacer por mí en mi día a día, en una lista corta.'; },
+    quiz:[
+      {q:'¿Cuándo conviene abrir una conversación nueva?', o:['Nunca, mejor todo en la misma','Cuando cambio de tema','Cada vez que hago una pregunta'], ok:1, why:'Dentro de una conversación recuerda lo que habéis hablado. Al cambiar de tema, una nueva evita que mezcle cosas.'},
+      {q:'Al descargar la app, ¿qué conviene comprobar?', o:['Que tenga muchas estrellas de colores','Que el desarrollador sea la empresa oficial','Que pida permiso para todo'], ok:1, why:'Hay apps que imitan el nombre y el icono. La oficial es de OpenAI (ChatGPT), Google (Gemini) o Anthropic (Claude).'},
+      {q:'Usas Gmail y un móvil Android, y quieres que la IA te ayude con tu correo y tu agenda. ¿Cuál encaja mejor?', o:['ChatGPT','Gemini','Claude'], ok:1, why:'Gemini es de Google y se conecta de forma muy directa con tus apps de Google. Las otras también pueden conectarse a algunos servicios, pero con más pasos.'},
+      {q:'Quieres que te haga un dibujo para una felicitación. ¿Cuál no te sirve para eso?', o:['ChatGPT','Gemini','Claude'], ok:2, why:'Claude no crea imágenes. ChatGPT y Gemini sí pueden hacerlo a partir de una descripción.'}]},
+  {id:'b3', title:'Pedir bien: la receta', min:6,
+    blocks:function(){ var s = scen(); return [
+      {t:'p', x:'La diferencia entre una respuesta del montón y una que de verdad te sirve casi siempre está en **cómo pides**. Hay una receta de tres ingredientes:'},
+      {t:'recipe'},
+      {t:'compare', bad:s.bad, good:s.good(ctx())},
+      {t:'chat', msgs:[{who:'me', x:s.good(ctx())},{who:'ai', x:s.ai}]},
+      {t:'tip', ic:'✏️', x:'Lo que va **entre corchetes y resaltado**, como [tu ciudad], cámbialo por tu dato antes de enviar.'},
+      {t:'coach'}
+    ]; },
+    tryIt:function(){ return scen().good(ctx()); },
+    quiz:[
+      {q:'¿Cuál de estas peticiones tiene los tres ingredientes?', o:['Ideas de regalo','Regalo para mi madre, 70 años','Mi madre cumple 70 años y le encanta la jardinería. Dame 5 ideas de regalo por menos de 40 €, en una lista con una frase cada una'], ok:2, why:'Tiene contexto (quién es y qué le gusta), tarea (5 ideas por menos de 40 €) y formato (lista con una frase).'},
+      {q:'¿Para qué sirve decir el formato (lista, tabla, 5 frases)?', o:['Para que la respuesta sea fácil de leer y usar','Para que la IA vaya más rápido','No sirve para nada'], ok:0, why:'Si no lo dices, puede darte un texto larguísimo. Pidiendo el formato, recibes justo lo que te sirve.'}]},
+  {id:'b4', title:'Conversa, no busques', min:5,
+    blocks:function(){ var s = scen(); return [
+      {t:'p', x:'Google te da enlaces; la IA te da una respuesta que puedes ir **ajustando**. Si algo no te convence, no empieces de cero: díselo, como harías con una persona.'},
+      {t:'chat', msgs:[{who:'me', x:s.good(ctx())},{who:'ai', x:s.ai},{who:'me', x:s.follow},{who:'ai', x:s.followReply}]},
+      {t:'list', title:'Frases que funcionan', items:['«Hazlo más corto».','«Explícamelo más sencillo».','«Dame otra opción».','«Ponlo en una tabla».','«Pregúntame lo que necesites saber antes de responder».']},
+      {t:'tip', ic:'⭐', x:'El truco de **«pregúntame lo que necesites»** es oro: la IA te hará preguntas y su respuesta final estará mucho más hecha a tu medida.'}
+    ]; },
+    tryIt:function(){ return ctx() + '. Quiero organizar mejor mi semana. Antes de proponerme nada, hazme las preguntas que necesites para conocer mi rutina, de una en una.'; },
+    quiz:[
+      {q:'La respuesta no te convence. ¿Qué haces?', o:['Cierro la app: no sirve','Le digo qué no me gusta y le pido que lo cambie','Copio la misma pregunta otra vez'], ok:1, why:'Recuerda lo que habéis hablado en esa conversación, así que puedes corregirla sin repetirlo todo.'},
+      {q:'¿Qué consigues pidiéndole que te haga preguntas antes de responder?', o:['Que tarde más sin motivo','Una respuesta más adaptada a ti','Nada, no sabe preguntar'], ok:1, why:'Con tus respuestas tiene el contexto que le faltaba y acierta mucho más.'}]},
+  {id:'b5', title:'Fotos y voz', min:5,
+    blocks:function(){ return [
+      {t:'p', x:'Desde el móvil puedes **enseñarle cosas con una foto** (el botón del clip, la cámara o el «+»). Y si no te apetece escribir, **puedes hablarle**.'},
+      {t:'chat', msgs:[{who:'me', photo:'📷 Foto de la nevera abierta', x:'¿Qué puedo cenar con esto en 20 minutos?'},{who:'ai', x:'Veo huevos, pimientos, queso y medio paquete de espinacas. Te propongo una tortilla de espinacas y queso con pimiento salteado. ¿Te explico los pasos?'}]},
+      {t:'list', title:'Fotos que puedes probar hoy', items:['La nevera: «¿Qué ceno con esto?».','La etiqueta de una prenda: «¿Cómo la lavo?».','Una planta: «¿Qué le pasa y cómo la cuido?».','Una carta de restaurante en otro idioma: «Tradúcemela y dime qué es cada plato».','Una pieza o avería: «¿Qué es esto y cómo se llama?».']},
+      {t:'p', x:'**Modo voz:** las tres apps tienen un botón (suele parecer unas ondas de sonido) para charlar en voz alta, muy práctico mientras cocinas. Al volante, nada de tocar el móvil.'},
+      {t:'tip', ic:'🔒', x:'Antes de mandar la foto de un documento, **tapa o recorta tus datos**: DNI, número de cuenta, dirección, firma.'}
+    ]; },
+    tryIt:function(){ return 'Te voy a enviar una foto de [lo que tengas delante: la nevera, una planta, una etiqueta]. Dime qué ves y qué me recomiendas.'; },
+    noSandbox:true,
+    quiz:[
+      {q:'Quieres que te explique una carta del banco. ¿Qué haces antes de mandar la foto?', o:['Nada, la mando tal cual','Tapo mi número de cuenta y mis datos personales','La imprimo primero'], ok:1, why:'La IA entiende la carta igual sin tus datos. Así no los compartes sin necesidad.'},
+      {q:'¿Para qué es especialmente útil el modo voz?', o:['Para cuando tienes las manos ocupadas, como al cocinar','Para conducir mirando el móvil','Para que no gaste batería'], ok:0, why:'Hablar es más rápido que escribir y te deja las manos libres. Pero al volante, el móvil quieto.'}]},
+  {id:'b6', title:'La IA en tu casa', min:6,
+    blocks:function(){ return [
+      {t:'p', x:'Ahora que sabes pedir, aquí tienes ideas elegidas según lo que te interesa. Cópialas, cambia lo resaltado y pruébalas.'},
+      {t:'ideas'},
+      {t:'tip', ic:'🎯', x:'Al terminar esta lección aparecerá en el inicio **Retos para ti**, con más ideas que se adaptan a lo que pruebes.'}
+    ]; },
+    tryIt:function(){ return ideaPrompt(mainInterest(), 0); },
+    quiz:[{q:'¿Qué haces con lo que va resaltado entre [corchetes]?', o:['Lo dejo tal cual','Lo cambio por mi dato real','Lo borro siempre'], ok:1, why:'Es el hueco para tu situación. Cuanto más concreto, mejor respuesta.'}]},
+  {id:'b7', title:'Con cabeza: seguridad y límites', min:5,
+    blocks:function(){ return [
+      {t:'list', title:'Nunca le des', items:['Contraseñas ni códigos que te lleguen por SMS.','Números de tarjeta o de cuenta bancaria.','DNI, pasaporte o datos médicos de otras personas.']},
+      {t:'list', title:'Compruébalo siempre cuando…', items:['Va de salud, medicamentos o dosis: pregunta a tu médico o farmacéutico.','Va de dinero, impuestos o temas legales.','Necesitas algo actual (horarios, precios, noticias): no todas las respuestas vienen de internet.','Te da una cifra, una fecha o una cita concreta.']},
+      {t:'p', x:'Úsala para **entender, preparar y ahorrar tiempo**. La decisión final siempre es tuya.'},
+      {t:'tip', ic:'⚙️', x:'En los ajustes de cada app puedes ver si tus conversaciones se usan para mejorar el servicio y desactivarlo si lo prefieres.'}
+    ]; },
+    tryIt:function(){ return '¿Qué datos no debería compartir nunca contigo y por qué? Respóndeme en 5 puntos cortos.'; },
+    quiz:[
+      {q:'La IA te recomienda una dosis de un medicamento. ¿Qué haces?', o:['La tomo, sabe mucho','Lo consulto con mi médico o farmacéutico','Pregunto a otra IA y, si coinciden, la tomo'], ok:1, why:'Para salud sirve para entender y preparar preguntas, nunca para sustituir a un profesional.'},
+      {q:'¿Cuál de estos datos puedes compartir sin problema?', o:['El código que me acaba de llegar por SMS','Que en casa somos cuatro y nos encanta la pasta','Mi número de tarjeta'], ok:1, why:'El contexto de tu vida le ayuda a darte buenas ideas. Códigos, claves y números bancarios, jamás.'}]}
+];
+
+/* ---------- Especializaciones ---------- */
+var SPEC = {
+  chatgpt:[
+    {id:'chatgpt1', title:'Conoce tu ChatGPT', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'Ya sabes lo básico. Ahora vamos a sacarle partido a **ChatGPT** en concreto, empezando por un paseo por la app.'},
+        {t:'steps', title:'Las partes de la app', items:['**La caja de escribir**, abajo: aquí pides las cosas. A su lado están el micrófono para dictar y el botón de ondas para hablar.','**El «+»**, junto a la caja: para adjuntar fotos y archivos o hacer una foto en el momento.','**El menú** (arriba a la izquierda): tus conversaciones anteriores, con un buscador.','**Nuevo chat** (un lápiz): empieza una conversación desde cero.','**Tu nombre o tu foto**, en el menú: los ajustes.']},
+        {t:'p', x:'**Chat temporal:** si no quieres que una conversación se guarde en tu historial ni se use para recordar cosas de ti, actívalo al empezar un chat nuevo (suele estar arriba).'},
+        {t:'tip', ic:'💡', x:'En la versión gratuita, cuando usas mucho el modelo más avanzado, ChatGPT pasa a uno más sencillo durante unas horas. Es normal y sigue funcionando.'}
+      ]; },
+      tryIt:function(){ return 'Hola. Uso la versión gratuita de ChatGPT en el móvil. Dame 3 trucos sencillos para sacarte partido en casa, en una lista corta.'; },
+      quiz:[{q:'¿Para qué sirve el chat temporal?', o:['Para que la conversación no se guarde en tu historial','Para que responda más rápido','Para hablar por voz'], ok:0, why:'Es útil para consultas que no quieres que queden guardadas ni que la app recuerde.'}]},
+    {id:'chatgpt2', title:'Que te conozca: memoria y personalización', min:6,
+      blocks:function(){ return [
+        {t:'p', x:'ChatGPT puede **acordarse de cosas de ti** para no tener que repetirlas: cuántos sois en casa, qué no os gusta comer o cómo prefieres que te responda.'},
+        {t:'list', title:'Dos formas de hacerlo', items:['**Personalización:** en los ajustes, en el apartado de personalización, le escribes cómo quieres que te hable. Por ejemplo: «Respóndeme corto, sin palabras técnicas y con ejemplos de casa».','**Memoria:** si está activada, guarda datos útiles de vuestras conversaciones. Puedes decirle «Recuerda que…» u «Olvida que…», y ver lo que recuerda en los ajustes.']},
+        {t:'chat', msgs:[{who:'me', x:'Recuerda que en casa no comemos cerdo y que prefiero recetas de menos de 30 minutos.'},{who:'ai', x:'Entendido, lo tendré en cuenta en tus próximas recetas.'},{who:'me', x:'(Unos días después) ¿Qué ceno hoy?'},{who:'ai', x:'Te propongo pollo al limón con verduras salteadas: está listo en 25 minutos.'}]},
+        {t:'tip', ic:'🔒', x:'Guarda gustos y costumbres, nunca datos sensibles: ni claves, ni números de cuenta, ni temas de salud de otras personas.'}
+      ]; },
+      tryIt:function(){ return 'Recuerda esto para próximas conversaciones: ' + ctx().toLowerCase() + ' y prefiero respuestas cortas y sin palabras técnicas. Después dime qué has guardado de mí.'; },
+      noSandbox:true,
+      quiz:[{q:'¿Qué es buena idea que ChatGPT recuerde?', o:['Que prefieres respuestas cortas y recetas rápidas','La contraseña del banco','El número de tu tarjeta'], ok:0, why:'Gustos y costumbres le ayudan a acertar. Datos sensibles, nunca.'}]},
+    {id:'chatgpt3', title:'Habla con ChatGPT', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'El **modo voz** es una conversación hablada, como una llamada. Ideal cuando tienes las manos ocupadas.'},
+        {t:'steps', title:'Cómo se usa', items:['Toca el botón de ondas, a la derecha de la caja de escribir.','Habla con normalidad. Puedes interrumpirle si se enrolla.','Para terminar, toca la X o el botón de colgar.','La conversación queda escrita en el chat para repasarla después.']},
+        {t:'list', title:'Ideas', items:['Que te guíe en una receta paso a paso: «Dime el siguiente paso cuando te lo pida».','Practicar un idioma: «Hablemos en inglés de mis vacaciones y corrígeme».','Ensayar una conversación difícil: «Haz de casero y yo te pido que arregle la caldera».']},
+        {t:'tip', ic:'💡', x:'En los ajustes puedes cambiar la voz. En algunos móviles también puedes enseñarle la cámara mientras habláis.'}
+      ]; },
+      tryNote:'Este es para decirlo en voz alta en el modo voz.',
+      tryIt:function(){ return 'Vamos a hacer una receta juntos. Dime los ingredientes de una tortilla de patatas y luego los pasos de uno en uno, esperando a que te diga «siguiente».'; },
+      quiz:[{q:'Estás cocinando y ChatGPT se está enrollando. ¿Qué haces?', o:['Esperar a que termine','Interrumpirle hablando, como con una persona','Cerrar la app'], ok:1, why:'En el modo voz puedes cortarle en cualquier momento.'}]},
+    {id:'chatgpt4', title:'Crea imágenes', min:6,
+      blocks:function(){ return [
+        {t:'p', x:'ChatGPT puede **dibujar lo que le describas**: una felicitación, una invitación o un dibujo para colorear con los niños. También puede modificar una foto que le envíes.'},
+        {t:'list', title:'Para describir bien una imagen', items:['**Qué aparece:** «una tarta con 8 velas y un perro con gorro de fiesta».','**El estilo:** dibujo infantil, acuarela, foto realista, cómic.','**El texto**, si lo quieres: «que ponga ¡Feliz cumpleaños, Lucía!».','**El formato:** vertical para el móvil o cuadrada para WhatsApp.']},
+        {t:'chat', msgs:[{who:'me', x:'Haz una invitación de cumpleaños vertical, estilo dibujo alegre, con un dinosaurio y el texto «¡Cumplo 6!».'},{who:'ai', photo:'🖼️ Invitación con un dinosaurio', x:'Aquí tienes tu invitación. ¿Quieres que cambie los colores o añada la fecha?'}]},
+        {t:'tip', ic:'⚠️', x:'En la versión gratuita hay un número limitado de imágenes al día. Y no uses fotos de otras personas sin su permiso.'}
+      ]; },
+      tryIt:function(){ return 'Crea una felicitación de cumpleaños para [nombre], que cumple [edad] años y le encantan [sus cosas favoritas]. Estilo dibujo alegre, formato vertical, con el texto «¡Feliz cumpleaños!».'; },
+      noSandbox:true,
+      quiz:[{q:'¿Qué le falta a «haz un dibujo de un perro»?', o:['Nada, está perfecto','Detalles: estilo, qué hace el perro, para qué es','Ponerlo en mayúsculas'], ok:1, why:'Con la receta de siempre (qué, estilo, texto y formato) la imagen sale a la primera.'}]},
+    {id:'chatgpt5', title:'Busca en internet', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'ChatGPT puede **buscar en internet** cuando necesita información actual: horarios, precios, noticias o planes. Suele hacerlo solo, pero puedes pedírselo: «Busca en internet…».'},
+        {t:'list', title:'Cómo usarlo bien', items:['Pide **las fuentes**: verás enlaces a las webs que ha consultado.','Abre al menos una fuente para comprobar lo importante: precios, horarios, plazos.','Sé concreto con el lugar y la fecha: «este sábado en [tu ciudad]».']},
+        {t:'chat', msgs:[{who:'me', x:'Busca qué tiempo hará el sábado en [tu ciudad] y dime si es buen día para ir al campo.'},{who:'ai', x:'Según la previsión, el sábado habrá sol y unos 18 grados, con algo de viento por la tarde. Mejor por la mañana. (Fuente: servicio meteorológico)'}]},
+        {t:'tip', ic:'🔎', x:'Si no ves fuentes, pídelas. Y si la información es para algo importante, compruébala en la web oficial.'}
+      ]; },
+      tryIt:function(){ return 'Busca en internet planes para este fin de semana en [tu ciudad] con [con quién vas] y dame 3 opciones con su fuente.'; },
+      noSandbox:true,
+      quiz:[{q:'Te da el horario de un museo y es importante. ¿Qué haces?', o:['Me fío','Abro la fuente o la web oficial para comprobarlo','Le pregunto lo mismo otra vez'], ok:1, why:'Las fuentes están para eso: un vistazo rápido te evita sorpresas.'}]}
+  ],
+  gemini:[
+    {id:'gemini1', title:'Conoce tu Gemini', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'Gemini es la IA de Google, así que **funciona con tu cuenta de Google**: la misma de Gmail o de tu móvil Android.'},
+        {t:'steps', title:'Las partes de la app', items:['**La caja de escribir**, abajo, con el micrófono para dictar.','**El «+»**: para adjuntar fotos y archivos o hacer una foto.','**El botón Live** (unas ondas): para hablar en voz alta.','**El menú** (arriba a la izquierda): tus conversaciones anteriores y una nueva conversación.','**Tu foto**, arriba a la derecha: los ajustes y la cuenta.']},
+        {t:'p', x:'**En Android** puedes abrir Gemini sin buscar la app: en muchos móviles basta con mantener pulsado el botón de encendido o decir «Hey Google».'},
+        {t:'tip', ic:'🔒', x:'En los ajustes, el apartado de actividad en las apps de Gemini te deja decidir si se guardan tus conversaciones y borrarlas.'}
+      ]; },
+      tryIt:function(){ return 'Hola. Uso Gemini en el móvil con mi cuenta de Google. Dame 3 cosas útiles que puedo hacer contigo en casa, en una lista corta.'; },
+      quiz:[{q:'¿Con qué cuenta entras en Gemini?', o:['Con una cuenta especial de Gemini','Con tu cuenta de Google, la de Gmail','Con tu número de DNI'], ok:1, why:'Usa tu cuenta de Google, por eso se lleva tan bien con Gmail, Calendar o Maps.'}]},
+    {id:'gemini2', title:'Gemini con tus apps de Google', min:6,
+      blocks:function(){ return [
+        {t:'p', x:'Lo que hace especial a Gemini es que, **si le das permiso**, puede usar tus apps de Google: Gmail, Calendar, Maps, YouTube o Keep.'},
+        {t:'list', title:'Ejemplos', items:['**Gmail:** «Busca el correo de la reserva del hotel y dime a qué hora es la entrada».','**Calendar:** «Apúntame el dentista el jueves a las 17:00».','**Maps:** «¿Cuánto tardo en coche al centro comercial más cercano?».','**YouTube:** «Resúmeme este vídeo» y pegas el enlace.']},
+        {t:'chat', msgs:[{who:'me', x:'¿Qué tengo en el calendario el viernes?'},{who:'ai', x:'El viernes tienes «Reunión del colegio» a las 18:00 y «Cena con Marta» a las 21:30. ¿Quieres que te ponga un recordatorio?'}]},
+        {t:'tip', ic:'⚠️', x:'Piensa qué permisos das: puedes activar o quitar cada app en los ajustes de Gemini, en el apartado de apps.'}
+      ]; },
+      tryIt:function(){ return 'Busca en mi Gmail el último correo de [tienda o empresa] y resúmeme qué dice en 3 frases.'; },
+      noSandbox:true,
+      quiz:[{q:'¿Qué necesita Gemini para leer tu Gmail?', o:['Nada, lo lee siempre','Que tú le des permiso en sus ajustes','Que le mandes tu contraseña'], ok:1, why:'Tú decides qué apps puede usar, y puedes quitar el permiso cuando quieras.'}]},
+    {id:'gemini3', title:'Gemini Live: habla y enséñale', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'**Gemini Live** es una conversación en voz alta. En muchos móviles, además, puedes **enseñarle lo que ve tu cámara** o tu pantalla y preguntarle sobre ello.'},
+        {t:'steps', title:'Cómo se usa', items:['Toca el botón Live, junto a la caja de escribir.','Habla con normalidad; puedes interrumpirle.','Si aparece el icono de la cámara, tócalo y apunta a lo que quieras enseñarle.','Para terminar, toca colgar. La conversación queda escrita.']},
+        {t:'list', title:'Ideas con la cámara', items:['A una planta: «¿Por qué tiene las hojas amarillas?».','A la lavadora: «¿Qué programa uso para ropa delicada?».','A la despensa: «¿Qué puedo cocinar con esto?».']},
+        {t:'tip', ic:'🔒', x:'Antes de enseñar la cámara, comprueba que no salen papeles con datos personales. Y conduciendo, nada de móvil en la mano.'}
+      ]; },
+      tryNote:'Este es para decirlo en voz alta en Gemini Live, con la cámara apuntando a la despensa.',
+      tryIt:function(){ return 'Te voy a enseñar con la cámara lo que tengo en la despensa. Propón una cena sencilla para hoy.'; },
+      noSandbox:true,
+      quiz:[{q:'¿Para qué sirve la cámara en Gemini Live?', o:['Para hacerse selfis','Para enseñarle cosas y preguntarle sobre ellas','Para grabar vídeos'], ok:1, why:'Es como tener a alguien al lado que ve lo mismo que tú.'}]},
+    {id:'gemini4', title:'Crea y retoca imágenes', min:6,
+      blocks:function(){ return [
+        {t:'p', x:'Gemini puede **crear imágenes** a partir de una descripción y **retocar tus fotos**: cambiar el fondo, quitar algo que molesta o convertirla en un dibujo.'},
+        {t:'list', title:'Ideas', items:['Una invitación o felicitación con el texto que quieras.','Ver cómo quedaría tu salón pintado de otro color, enviándole una foto.','Convertir una foto familiar en un dibujo de acuarela.']},
+        {t:'chat', msgs:[{who:'me', photo:'📷 Foto del salón', x:'Píntame las paredes de verde suave y deja todo lo demás igual.'},{who:'ai', photo:'🖼️ Salón con paredes verdes', x:'Aquí lo tienes. ¿Quieres probar con otro tono?'}]},
+        {t:'tip', ic:'⚠️', x:'Hay un límite de imágenes al día en la versión gratuita. No retoques fotos de otras personas sin su permiso.'}
+      ]; },
+      tryIt:function(){ return 'Crea una imagen de [lo que quieras: una invitación, un paisaje, un personaje] en estilo [dibujo, acuarela, foto realista], formato vertical.'; },
+      noSandbox:true,
+      quiz:[{q:'Quieres ver tu cocina con otros azulejos. ¿Qué haces?', o:['Describirla de memoria','Enviar una foto de tu cocina y pedir el cambio','No se puede hacer'], ok:1, why:'Con una foto, Gemini mantiene tu cocina tal cual y solo cambia lo que le pides.'}]},
+    {id:'gemini5', title:'Busca y comprueba', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'Gemini se apoya en el buscador de Google, así que va bien para **preguntas de actualidad**: horarios, eventos o precios.'},
+        {t:'p', x:'En muchas respuestas encontrarás una opción para **comprobarla con la búsqueda de Google** (suele ser un icono con la G). Señala qué frases están respaldadas por webs y cuáles conviene revisar.'},
+        {t:'list', title:'Buenas costumbres', items:['Pide las fuentes: «Dime de qué webs lo has sacado».','Para trámites, mira siempre la web oficial.','Si dos respuestas no coinciden, pregunta por qué.']}
+      ]; },
+      tryIt:function(){ return 'Busca qué documentos necesito para renovar el DNI en España y dime en qué web oficial puedo pedir cita.'; },
+      noSandbox:true,
+      quiz:[{q:'¿Qué hace la opción de comprobar con Google?', o:['Borra la respuesta','Señala qué partes respaldan las webs','Traduce la respuesta'], ok:1, why:'Te ayuda a ver de un vistazo qué puedes dar por bueno y qué conviene revisar.'}]}
+  ],
+  claude:[
+    {id:'claude1', title:'Conoce tu Claude', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'Claude, de Anthropic, destaca **escribiendo, explicando y trabajando con documentos**. Empezamos con un paseo por la app.'},
+        {t:'steps', title:'Las partes de la app', items:['**La caja de escribir**, abajo. Con el micrófono dictas.','**El «+»**: adjuntar fotos y documentos, o activar herramientas como la búsqueda web.','**El menú** (arriba a la izquierda): tus conversaciones, tus proyectos y una nueva conversación.','**Tu nombre**, en el menú: los ajustes.']},
+        {t:'p', x:'**Estilos:** puedes pedirle que responda de forma más **concisa**, más **explicativa** o más **formal**, eligiendo un estilo o diciéndoselo sin más.'},
+        {t:'tip', ic:'🔒', x:'En los ajustes, en el apartado de privacidad, decides si tus conversaciones se usan para mejorar los modelos.'}
+      ]; },
+      tryIt:function(){ return 'Hola. Estoy aprendiendo a usar Claude en el móvil. Dime 3 cosas en las que me puedes ayudar en casa, en una lista corta.'; },
+      quiz:[{q:'Quieres respuestas más cortas. ¿Qué haces?', o:['Nada, siempre responde igual','Elegir un estilo conciso o pedírselo','Escribir en mayúsculas'], ok:1, why:'Puedes ajustar cómo te responde con un estilo o, simplemente, pidiéndoselo.'}]},
+    {id:'claude2', title:'Documentos y PDF', min:6,
+      blocks:function(){ return [
+        {t:'p', x:'Uno de los puntos fuertes de Claude es **leer documentos largos** y explicártelos: un contrato de alquiler, la circular del colegio o el manual de la caldera.'},
+        {t:'steps', title:'Cómo hacerlo', items:['Toca el «+» y elige el archivo, o haz una foto del papel.','Escribe qué quieres saber.','Haz preguntas de seguimiento sobre el mismo documento.']},
+        {t:'list', title:'Preguntas útiles', items:['«Resúmemelo en 5 puntos».','«¿Qué fechas o plazos aparecen?».','«¿Hay algo que me obligue a pagar o firmar?».','«Explícame esta cláusula como si tuviera 12 años».']},
+        {t:'tip', ic:'⚠️', x:'Tapa los datos personales antes. Y para decisiones legales o de dinero, úsalo para entender y luego confírmalo con un profesional.'}
+      ]; },
+      tryIt:function(){ return 'Te adjunto [el documento: un contrato, una circular, un manual]. Resúmemelo en 5 puntos sencillos y dime qué fechas o plazos aparecen.'; },
+      noSandbox:true,
+      quiz:[{q:'Claude te explica tu contrato de alquiler. ¿Qué haces antes de firmar algo importante?', o:['Firmo sin más','Lo confirmo con un profesional','Le pido que firme por mí'], ok:1, why:'Te ayuda a entenderlo y a saber qué preguntar, pero la última palabra la tiene un profesional.'}]},
+    {id:'claude3', title:'Escribe con buen tono', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'Claude es muy bueno con **los mensajes que cuesta escribir**: una queja, decir que no o una felicitación emotiva.'},
+        {t:'chat', msgs:[{who:'me', x:'Tengo que decirle a la presidenta de la comunidad que no puedo ir a la reunión del jueves y que voto a favor de arreglar el ascensor. Escríbeme un mensaje amable y corto para WhatsApp.'},{who:'ai', x:'Hola, María. El jueves no podré ir a la reunión, lo siento. Quería decirte que voto a favor de arreglar el ascensor. ¡Gracias por organizarlo todo! Un saludo.'}]},
+        {t:'list', title:'Trucos', items:['Pide **tres versiones**: «una formal, una cercana y una muy corta».','Dile **para quién es** y **dónde se va a leer**: WhatsApp, correo o carta.','Pídele que **suene a ti**: «Escríbelo como lo diría yo, sin palabras rebuscadas».']}
+      ]; },
+      tryIt:function(){ return 'Tengo que [lo que tienes que decir] a [persona]. Escríbeme tres versiones para WhatsApp: una formal, una cercana y una muy corta.'; },
+      quiz:[{q:'¿Qué ayuda más a que el mensaje suene bien?', o:['Decir para quién es y dónde se va a leer','Pedirlo en inglés','Escribir solo «mensaje»'], ok:0, why:'Con ese contexto ajusta el tono y la longitud a la situación.'}]},
+    {id:'claude4', title:'Crea pequeñas herramientas', min:6,
+      blocks:function(){ return [
+        {t:'p', x:'Claude puede **crear pequeñas aplicaciones** dentro de la conversación: una lista de la compra con casillas, un cuadro de tareas para los niños o un juego de preguntas. Se llaman **artefactos**, y puedes usarlos y compartirlos.'},
+        {t:'chat', msgs:[{who:'me', x:'Crea una lista de la compra interactiva, con casillas para marcar, organizada por secciones del súper, con: leche, pan, tomates, pollo, arroz y detergente.'},{who:'ai', photo:'🧩 Lista de la compra interactiva', x:'Aquí la tienes: toca cada producto para tacharlo. ¿Quieres que añada un botón para borrar lo comprado?'}]},
+        {t:'list', title:'Ideas para casa', items:['Un cuadro semanal de tareas para los niños, con una estrella al completar cada una.','Un juego de preguntas para repasar un tema del colegio.','Una calculadora para repartir los gastos de una cena.']},
+        {t:'tip', ic:'💡', x:'Si algo no funciona, díselo con tus palabras: con «el botón no hace nada» basta para que lo arregle.'}
+      ]; },
+      tryIt:function(){ return 'Crea un juego de preguntas con 10 preguntas sobre [tema], con tres respuestas cada una, y que me diga los aciertos al final.'; },
+      noSandbox:true,
+      quiz:[{q:'¿Qué es un artefacto en Claude?', o:['Un virus','Una pequeña aplicación o documento que crea en la conversación','Un tipo de suscripción'], ok:1, why:'Es algo que puedes usar, guardar y compartir, no solo leer.'}]},
+    {id:'claude5', title:'Proyectos y búsqueda', min:5,
+      blocks:function(){ return [
+        {t:'p', x:'**Los proyectos** son carpetas donde guardas conversaciones y documentos sobre un mismo tema, para que Claude los tenga en cuenta. Por ejemplo, un proyecto «Casa» con el contrato, el manual de la caldera y las garantías.'},
+        {t:'p', x:'**La búsqueda web** le permite consultar información actual. Si no busca solo, actívala desde el «+» o pídeselo: «Busca en internet…». Te dirá las fuentes.'},
+        {t:'list', title:'Ideas', items:['Proyecto «Vacaciones»: reservas, ideas y la lista de la maleta en un mismo sitio.','Proyecto «Colegio»: circulares y calendario escolar.','Búsqueda: «Busca el horario de la piscina municipal de [tu ciudad]».']},
+        {t:'tip', ic:'💡', x:'Algunas funciones, como cuántos proyectos puedes tener, dependen de tu plan. Para empezar, la versión gratuita basta.'}
+      ]; },
+      tryIt:function(){ return 'Busca en internet el horario de [sitio] en [tu ciudad] y dime de qué web lo has sacado.'; },
+      noSandbox:true,
+      quiz:[{q:'¿Para qué sirve un proyecto?', o:['Para guardar en un sitio conversaciones y documentos de un mismo tema','Para pagar menos','Para hablar por voz'], ok:0, why:'Así no tienes que volver a explicarle lo mismo cada vez.'}]}
+  ]
+};
+var TRACKS = {
+  base:{id:'base', name:'Curso base', short:'Base', logo:'IA', desc:'Lo esencial para usar cualquier IA: qué es, cómo pedir bien, fotos, voz y seguridad.', lessons:BASE},
+  chatgpt:{id:'chatgpt', name:'Especialización en ChatGPT', short:'ChatGPT', logo:'C', desc:'Memoria, modo voz, creación de imágenes y búsqueda en internet.', lessons:SPEC.chatgpt},
+  gemini:{id:'gemini', name:'Especialización en Gemini', short:'Gemini', logo:'G', desc:'Tus apps de Google, Gemini Live con cámara, imágenes y comprobar respuestas.', lessons:SPEC.gemini},
+  claude:{id:'claude', name:'Especialización en Claude', short:'Claude', logo:'A', desc:'Documentos largos, mensajes con buen tono, pequeñas herramientas y proyectos.', lessons:SPEC.claude}
+};
+var ALL_LESSONS = [];
+Object.keys(TRACKS).forEach(function(k){ TRACKS[k].lessons.forEach(function(l, i){ l.track = k; l.n = i + 1; ALL_LESSONS.push(l); }); });
+function lessonById(id){ return ALL_LESSONS.find(function(l){ return l.id === id; }); }
+function trackDone(k){ return TRACKS[k].lessons.filter(function(l){ return S.done[l.id]; }).length; }
+function nextIn(k){ return TRACKS[k].lessons.find(function(l){ return !S.done[l.id]; }); }
+function baseComplete(){ return trackDone('base') === BASE.length; }
+function lessonText(L){
+  return L.blocks().map(function(b){
+    if(b.x) return plain(b.x);
+    if(b.items) return (b.title ? b.title + ': ' : '') + b.items.map(plain).join(' ');
+    if(b.msgs) return b.msgs.map(function(m){ return (m.who === 'me' ? 'Usuario: ' : 'IA: ') + m.x; }).join(' ');
+    return '';
+  }).join('\n').slice(0, 2500);
+}
+
+/* ---------- Entrenador: misiones y ejercicios ---------- */
+var MISSIONS = [
+  {id:'m1', nivel:'Fácil', titulo:'La cena de hoy', situacion:'Tienes arroz, huevos y tomate, y poco tiempo.', objetivo:'Conseguir una receta rápida explicada en pasos cortos.'},
+  {id:'m2', nivel:'Fácil', titulo:'Felicitar con gracia', situacion:'Un amigo cumple 50 años y quieres felicitarle por WhatsApp con un poco de humor.', objetivo:'Conseguir un mensaje corto, cariñoso y divertido.'},
+  {id:'m3', nivel:'Media', titulo:'Fin de semana de lluvia', situacion:'Va a llover todo el fin de semana y os toca quedaros en casa.', objetivo:'Conseguir 5 planes que encajen con quienes vivís en casa.'},
+  {id:'m4', nivel:'Media', titulo:'Me han cobrado dos veces', situacion:'La compañía de la luz te ha cobrado dos veces la misma factura.', objetivo:'Conseguir un mensaje de reclamación firme y educado.'},
+  {id:'m5', nivel:'Reto', titulo:'Vacaciones con poco dinero', situacion:'Quieres organizar 3 días de vacaciones con un presupuesto ajustado.', objetivo:'Conseguir un plan por días con un presupuesto aproximado.'},
+  {id:'m6', nivel:'Reto', titulo:'Una semana con orden', situacion:'Tu semana es un caos de horarios y recados.', objetivo:'Que la IA te haga preguntas antes de proponerte un plan.'}
+];
+var FIXES = [
+  {mala:'tortilla', o:['Tortilla receta','Explícame paso a paso cómo hacer una tortilla de patatas para 4 personas, con cebolla. Soy principiante.','¿Tortilla?'], ok:1, why:'Dice para cuántos, cómo la quiere y su nivel, y pide los pasos.'},
+  {mala:'regalo madre', o:['Mi madre cumple 70, le encanta leer y la jardinería. Dame 5 ideas de regalo por menos de 40 €, en una lista.','Regalo bonito','Regalo para una madre de 70'], ok:0, why:'Tiene contexto (gustos y edad), tarea concreta (5 ideas, menos de 40 €) y formato (lista).'},
+  {mala:'carta del banco', o:['Mira esta carta con mi número de cuenta','¿Qué es una carta del banco?','Te copio una carta del banco sin mis datos personales. Explícame qué me piden y qué plazo tengo, en 3 puntos.'], ok:2, why:'Protege los datos personales y dice exactamente qué quiere saber.'},
+  {mala:'ejercicio', o:['Ejercicios','Tengo 55 años y hace tiempo que no me muevo. Propón un plan de paseos de 4 semanas, 3 días por semana, empezando suave.','Quiero estar en forma ya'], ok:1, why:'Da edad y situación, y pide un plan concreto y progresivo.'},
+  {mala:'deberes', o:['Haz los deberes de mi hijo','Mi hija de 9 años no entiende las fracciones. Explícamelas con un ejemplo de pizza para que yo se lo cuente.','Fracciones'], ok:1, why:'Pide ayuda para explicarlo, no que lo haga por ella, y da un ejemplo cercano.'},
+  {mala:'qué hago este finde', o:['Planes','Algo para hacer','Somos una familia con dos niños de 6 y 9 años en [tu ciudad]. Dame 5 planes baratos para el sábado, con uno por si llueve.'], ok:2, why:'Dice quiénes sois, dónde, el presupuesto y hasta un plan alternativo.'}
+];
+
+/* ---------- IA (Gemini mediante Firebase) ---------- */
+function aiOn(){ return !!window.__ai; }
+function isAdminNow(){ var u = window.__cloud && window.__cloud.user && window.__cloud.user(); return !!(u && u.admin); }
+function aiTake(n){
+  var k = 'iadia-ai-' + new Date().toISOString().slice(0, 10), used = 0;
+  try{ used = +localStorage.getItem(k) || 0; }catch(e){}
+  var lim = isAdminNow() ? 200 : AI_DAILY_LIMIT;
+  if(used + n > lim) throw {code:'quota'};
+  try{ localStorage.setItem(k, String(used + n)); }catch(e){}
+}
+function aiAsk(prompt, opts){
+  return new Promise(function(res, rej){ try{ aiTake(1); }catch(e){ rej(e); return; } window.__ai.ask(prompt, opts || {}).then(res, rej); });
+}
+function aiJson(prompt, opts){
+  return aiAsk(prompt, Object.assign({json:true}, opts || {})).then(function(t){ return JSON.parse(String(t).replace(/```json|```/g, '').trim()); });
+}
+function aiErr(e){
+  console.warn('IA:', e);
+  if(e && e.code === 'quota') return 'Has llegado al máximo de preguntas a la IA por hoy. Mañana podrás seguir.';
+  return 'La IA no está disponible ahora mismo. Inténtalo dentro de un rato.';
+}
+function applyAi(){
+  document.querySelectorAll('[data-ai="on"]').forEach(function(el){ el.hidden = !aiOn(); });
+  document.querySelectorAll('[data-ai="off"]').forEach(function(el){ el.hidden = aiOn(); });
+}
+var SANDBOX_SYS = 'Eres un asistente de IA de uso general, como ChatGPT, Gemini o Claude, dentro de un curso para principiantes. Responde en español de España, claro y breve (máximo 150 palabras salvo que se pida otra cosa), con listas cortas cuando ayude. Si el mensaje contiene texto entre corchetes sin rellenar, como [tu ciudad], empieza recordando en una frase que conviene cambiarlo por su dato real y después responde con un ejemplo. Aquí no puedes buscar en internet, ver fotos ni crear imágenes: si te lo piden, explica que en la app real sí se puede y ayuda como puedas.';
+function tutorSys(L){
+  return 'Eres un tutor paciente y cercano que enseña a usar asistentes de IA (ChatGPT, Gemini y Claude) a una persona sin experiencia con la tecnología. Hablas en español de España, con frases cortas, sin tecnicismos y con ejemplos de la vida en casa. Respuestas breves: máximo 120 palabras, salvo que te pidan más. Si preguntan dónde está un botón, explica dónde suele estar y aclara que puede variar según la versión de la app. Nunca pidas datos personales. Si preguntan por salud, dinero o temas legales, ayuda a entender y recomienda confirmar con un profesional. Si no sabes algo con seguridad, dilo y sugiere preguntárselo a ' + TUTOR + ', que es quien le acompaña en el curso.\n' +
+    'Perfil del alumno: ' + JSON.stringify(profileSummary()) + '\n' +
+    (L ? 'Lección actual: «' + L.title + '» (' + TRACKS[L.track].name + ').\nContenido de la lección:\n' + lessonText(L) : 'Lecciones hechas: ' + Object.keys(S.done).map(function(id){ var l = lessonById(id); return l ? l.title : null; }).filter(Boolean).join(', '));
+}
+function logDuda(lessonId, q){ S.dudas = (S.dudas || []).concat([{q:String(q).slice(0, 300), l:lessonId || 'general', at:Date.now()}]).slice(-60); save(); }
+
+/* ---------- Componentes ---------- */
+function chatBlock(msgs, animate){
+  var box = h('div', {class:'chat' + (animate ? ' anim' : ''), role:'group', 'aria-label':'Ejemplo de conversación'});
+  var d = 0;
+  msgs.forEach(function(m){
+    var who = h('div', {class:'who ' + m.who}, m.who === 'me' ? 'Tú' : 'IA');
+    var b = h('div', {class:'bubble ' + m.who}, m.photo ? h('span', {class:'photo'}, m.photo) : null, m.x);
+    if(animate){ who.style.animationDelay = d + 's'; b.style.animationDelay = (d + 0.08) + 's'; d += m.who === 'me' ? 0.55 : 0.9; }
+    box.append(who, b);
+  });
+  return box;
+}
+function aiChatBox(o){
+  var session = null;
+  var log = h('div', {class:'chat'});
+  if(o.hello) log.append(h('div', {class:'who ai'}, o.aiName || 'IA'), h('div', {class:'bubble ai'}, o.hello));
+  var ta = h('textarea', {placeholder:o.placeholder || 'Escribe aquí…', maxlength:'600', 'aria-label':o.label || 'Tu mensaje'});
+  var btn = h('button', {class:'btn primary'}, o.button || 'Enviar');
+  function send(text){
+    text = String(text || '').trim(); if(!text) return;
+    log.append(h('div', {class:'who me'}, 'Tú'), h('div', {class:'bubble me'}, text));
+    var b = h('div', {class:'bubble ai muted'}, 'Pensando…');
+    log.append(h('div', {class:'who ai'}, o.aiName || 'IA'), b);
+    ta.value = ''; btn.disabled = true;
+    if(o.onSend) o.onSend(text);
+    try{ aiTake(1); }catch(e){ b.textContent = aiErr(e); btn.disabled = false; return; }
+    if(!session) session = window.__ai.chat(o.system());
+    session.send(text).then(function(r){ b.classList.remove('muted'); b.replaceChildren(aiNodes(r)); }, function(e){ b.textContent = aiErr(e); })
+      .finally(function(){ btn.disabled = false; });
+  }
+  btn.addEventListener('click', function(){ send(ta.value); });
+  var box = h('div', {class:'stack aichat'}, log, ta, btn);
+  if(o.initial) setTimeout(function(){ send(o.initial); }, 0);
+  return box;
+}
+function howtoBlock(){
+  return h('div', {class:'howto'},
+    h('h3', {style:'font-size:1rem; margin-bottom:12px'}, 'Cómo pegarlo en la app'),
+    h('ol', {class:'steps'}, ['Toca **Copiar**.','Toca **Abrir** con el nombre de tu app, o ábrela desde la pantalla del móvil.','Mantén el dedo sobre la caja de escribir hasta que salga **Pegar**, y tócalo.','Cambia lo que va entre corchetes [ ] por tus datos y toca la flecha de enviar.']
+      .map(function(x){ return h('li', null, rt(x)); })));
+}
+function sandboxBlock(text, primary){
+  var sand = h('div', {'data-ai':'on', hidden:!aiOn(), class:'sandbox'});
+  var open = h('button', {class:'btn ' + (primary ? 'primary' : 'ghost') + ' block'}, primary ? 'Probar aquí mismo' : 'O pruébalo aquí, sin salir del curso');
+  open.addEventListener('click', function(){
+    open.remove();
+    var tip = h('p', {class:'small muted', style:'margin:0'}, 'Puedes cambiar el texto antes de enviarlo. Si ves algo entre corchetes [ ], cámbialo por tus datos.');
+    var ta = h('textarea', {'aria-label':'Tu mensaje para la IA', style:'min-height:110px'}, text);
+    var send = h('button', {class:'btn primary'}, 'Enviar a la IA');
+    var edit = h('div', {class:'stack'}, tip, ta, send);
+    send.addEventListener('click', function(){
+      var v = ta.value.trim(); if(!v) return;
+      edit.replaceWith(aiChatBox({system:function(){ return SANDBOX_SYS; }, initial:v, placeholder:'Responde o pide un cambio: «hazlo más corto», «dame otra opción»…'}));
+    });
+    sand.append(edit);
+  });
+  sand.append(open);
+  return sand;
+}
+function tryCard(text, title, opts){
+  opts = opts || {};
+  var card = h('div', {class:'try'}, h('h3', null, title || 'Pruébalo ahora'));
+  if(opts.note) card.append(h('p', {class:'small', style:'margin:0 0 8px'}, rt(opts.note)));
+  card.append(
+    h('p', {class:'small muted'}, 'Cópialo, cambia lo que va entre corchetes y pégalo en tu app.'),
+    h('div', {class:'prompt'}, promptNodes(text)),
+    h('div', {class:'row', style:'margin-top:12px'}, h('button', {class:'btn primary', onclick:function(){ copyText(text); }}, 'Copiar')),
+    appLinks(opts.app));
+  if(opts.howto) card.append(howtoBlock());
+  if(!opts.noSandbox) card.append(sandboxBlock(text, false));
+  return card;
+}
+function listBlock(title, items){ return h('div', {class:'card'}, h('h3', {style:'margin-bottom:4px'}, title), h('ul', {class:'clean'}, items.map(function(x){ return h('li', null, rt(x)); }))); }
+function tipBlock(ic, x){ return h('div', {class:'tip'}, h('span', {class:'ic', 'aria-hidden':'true'}, ic), h('p', null, rt(x))); }
+function ideaCard(it, i, opts){
+  opts = opts || {};
+  var key = it + ':' + i, idea = IDEAS[it][i], text = ideaPrompt(it, i), tried = !!S.tried[key];
+  var card = h('div', {class:'idea' + (tried ? ' tried' : '')}, h('span', {class:'tag'}, interestOf(it).emoji + ' ' + interestOf(it).label), h('h3', null, idea.t), h('div', {class:'prompt'}, promptNodes(text)));
+  var row = h('div', {class:'row'}, h('button', {class:'btn ghost', onclick:function(){ copyText(text); }}, 'Copiar'));
+  if(opts.track){
+    row.append(h('button', {class:'btn ' + (tried ? 'soft' : 'primary'), 'aria-pressed':tried ? 'true' : 'false', onclick:function(){
+      if(S.tried[key]) delete S.tried[key]; else { S.tried[key] = Date.now(); toast('¡Bien hecho!'); }
+      save(); route(); }}, tried ? 'Probado ✓' : 'Lo he probado'));
+  }
+  card.append(row);
+  return card;
+}
+function topbar(where, backTo){
+  return h('div', {class:'topbar'}, h('button', {class:'back', onclick:function(){ go(backTo || 'inicio'); }}, backIcon(), 'Volver'), where ? h('span', {class:'where'}, where) : null);
+}
+function trackCard(k, locked){
+  var T = TRACKS[k], done = trackDone(k), total = T.lessons.length, mine = P().app === k;
+  var inner = [
+    h('span', {class:'logo ' + k, 'aria-hidden':'true'}, T.logo),
+    h('span', null,
+      h('strong', null, T.short), mine && k !== 'base' ? h('span', {class:'badge', style:'margin-left:8px'}, 'La tuya') : null, h('br'),
+      h('span', {class:'small muted'}, locked ? 'Se abre al terminar el curso base' : done + ' de ' + total + ' lecciones'),
+      locked ? null : h('span', {class:'mini', style:'display:block'}, h('i', {style:'width:' + Math.round(done / total * 100) + '%'})))
+  ];
+  if(locked) return h('div', {class:'trackcard locked', 'aria-disabled':'true'}, inner);
+  return h('a', {class:'trackcard' + (mine && k !== 'base' ? ' mine' : ''), href:'#ruta-' + k}, inner);
+}
+function diaryCard(){
+  var ta = h('textarea', {placeholder:'Por ejemplo: le pedí un menú para la semana', style:'min-height:84px', maxlength:'300', 'aria-label':'Qué has hecho con la IA'});
+  var list = h('ul', {class:'clean diary'}, S.diary.slice(-3).reverse().map(function(d){ return h('li', null, h('time', null, fmtDay(d.at)), d.x); }));
+  return h('div', {class:'card stack'},
+    h('h3', null, 'Tu diario'),
+    h('p', {class:'small muted', style:'margin:0'}, 'Apunta qué has hecho con la IA. Te ayuda a recordar lo que te funciona y hace que las ideas nuevas se adapten a ti.'),
+    ta,
+    h('button', {class:'btn soft', onclick:function(){ var v = ta.value.trim(); if(!v) return; S.diary.push({x:v, at:Date.now()}); save(); toast('Apuntado'); route(); }}, 'Guardar'),
+    S.diary.length ? list : null);
+}
+function iosTip(){
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) && !window.navigator.standalone;
+  return ios ? h('div', {class:'section'}, tipBlock('📱', 'Para no perder tu progreso, añade esta página a tu pantalla de inicio: toca **Compartir** y luego **Añadir a pantalla de inicio**. Se abrirá como una app.')) : null;
+}
+
+/* ---------- Vistas ---------- */
+var app = document.getElementById('app');
+function mount(){ var n = Array.prototype.slice.call(arguments); app.replaceChildren(); append(app, n); applyAi(); }
+
+function viewWelcome(){
+  mount(h('section', {class:'hero'},
+    h('h1', null, 'La IA, para tu día a día'),
+    h('p', {class:'lead'}, 'Un curso para aprender a usar ChatGPT, Gemini o Claude desde el móvil. Primero lo esencial, luego te especializas en la tuya.'),
+    chatBlock([{who:'me', x:'Somos cuatro en casa. ¿Qué cenamos esta semana?'},{who:'ai', x:'Te propongo cinco cenas rápidas y la lista de la compra. ¿Alguien no come algo?'},{who:'me', x:'Al pequeño no le gusta el pescado'},{who:'ai', x:'Hecho, lo cambio por pollo al horno.'}], true),
+    h('div', {style:'margin-top:24px'}, h('button', {class:'btn primary block', onclick:function(){ go('perfil'); }}, 'Empezar')),
+    h('p', {class:'small muted', style:'margin-top:12px; text-align:center'}, 'Primero te haré cinco preguntas para adaptar el curso a ti. Tu progreso se guarda en este móvil y ' + TUTOR + ' podrá verlo, junto con tus respuestas y dudas, para ayudarte.')
+  ));
+}
+
+var draft = null, step = 0;
+function viewProfile(){
+  if(!draft){ draft = JSON.parse(JSON.stringify(S.profile || {name:'', interests:[], casa:'', app:'', meta:''})); step = 0; }
+  var steps = [
+    {q:'¿Cómo te llamas?', sub:'Solo te pido el nombre: ni correo ni contraseña. Así ' + TUTOR + ' sabrá que eres tú.', valid:function(){ return !!(draft.name && draft.name.trim()); }, body:function(){
+      var inp = h('input', {type:'text', value:draft.name || '', placeholder:'Tu nombre', autocomplete:'given-name', maxlength:'30', 'aria-label':'Tu nombre'});
+      inp.addEventListener('input', function(){ draft.name = inp.value.trim(); var nb = document.getElementById('nextBtn'); if(nb) nb.disabled = !draft.name; });
+      inp.addEventListener('keydown', function(e){ if(e.key === 'Enter' && draft.name){ step++; viewProfile(); } });
+      setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 50);
+      return inp; }},
+    {q:'¿Qué te ocupa el día a día?', sub:'Elige todo lo que quieras. Lo primero que marques será tu tema principal.', valid:function(){ return draft.interests.length > 0; }, body:function(){
+      return h('div', {class:'chips'}, INTERESTS.map(function(it){
+        return h('button', {class:'chip', 'aria-pressed':draft.interests.indexOf(it.id) > -1 ? 'true' : 'false', onclick:function(){
+          var i = draft.interests.indexOf(it.id); if(i > -1) draft.interests.splice(i, 1); else draft.interests.push(it.id); viewProfile(); }}, it.emoji + ' ' + it.label); })); }},
+    {q:'¿Con quién vives?', sub:'Así los ejemplos tendrán sentido para tu casa.', valid:function(){ return !!draft.casa; }, body:function(){
+      return h('div', {class:'chips'}, CASA.map(function(c){ return h('button', {class:'chip', 'aria-pressed':draft.casa === c.id ? 'true' : 'false', onclick:function(){ draft.casa = c.id; viewProfile(); }}, c.label); })); }},
+    {q:'¿Qué app vas a usar?', sub:'Después del curso base te especializarás en ella. Si no lo sabes, lo verás en la lección 2.', valid:function(){ return !!draft.app; }, body:function(){
+      return h('div', {class:'chips'}, [['chatgpt','ChatGPT'],['gemini','Gemini'],['claude','Claude'],['nose','Aún no lo sé']].map(function(o){
+        return h('button', {class:'chip', 'aria-pressed':draft.app === o[0] ? 'true' : 'false', onclick:function(){ draft.app = o[0]; viewProfile(); }}, o[1]); })); }},
+    {q:'¿Qué te gustaría conseguir?', sub:'Elige lo que más te apetezca.', valid:function(){ return !!draft.meta; }, body:function(){
+      return h('div', {class:'chips'}, METAS.map(function(m){ return h('button', {class:'chip', 'aria-pressed':draft.meta === m.id ? 'true' : 'false', onclick:function(){ draft.meta = m.id; viewProfile(); }}, m.label); })); }}
+  ];
+  var s = steps[step], last = step === steps.length - 1;
+  var nextBtn = h('button', {id:'nextBtn', class:'btn primary', disabled:!s.valid(), onclick:function(){
+    if(!s.valid()) return;
+    if(last){ S.profile = draft; if(!S.creado) S.creado = Date.now(); draft = null; save(); go('inicio'); toast('Listo. El curso ya está adaptado a ti.'); }
+    else { step++; viewProfile(); }
+  }}, last ? 'Terminar' : 'Siguiente');
+  mount(
+    topbar('Pregunta ' + (step + 1) + ' de ' + steps.length, S.profile ? 'inicio' : 'bienvenida'),
+    h('div', {class:'dots', 'aria-hidden':'true'}, steps.map(function(_, i){ return h('span', {class:i <= step ? 'on' : null}); })),
+    h('h2', {style:'font-size:1.8rem; margin-bottom:8px'}, s.q),
+    h('p', {class:'muted'}, s.sub),
+    s.body(),
+    h('div', {class:'row', style:'margin-top:26px'}, step > 0 ? h('button', {class:'btn ghost', onclick:function(){ step--; viewProfile(); }}, 'Atrás') : null, nextBtn)
+  );
+}
+
+function viewHome(){
+  var p = P(), base = baseComplete(), spec = TRACKS[p.app] && p.app !== 'base' ? p.app : null;
+  var nb = nextIn('base'), ns = spec ? nextIn(spec) : null, nDone = trackDone('base');
+  var msg, big;
+  if(!base){
+    msg = nDone === 0 ? 'Vamos a aprender a usar la IA paso a paso, sin prisa. Toca el botón verde para empezar.' : 'Llevas ' + nDone + ' de ' + BASE.length + ' lecciones del curso base. Toca el botón verde para seguir.';
+    big = h('button', {class:'bigbtn', onclick:function(){ go('leccion-' + nb.id); }}, h('span', {class:'s'}, nDone ? 'Seguir con' : 'Empezar con'), h('span', {class:'t'}, nb.title), h('span', {class:'s'}, 'Curso base, lección ' + nb.n + ' de ' + BASE.length + '. Unos ' + nb.min + ' minutos.'));
+  } else if(!spec){
+    msg = '¡Has terminado el curso base! Ahora elige en qué IA quieres especializarte.';
+    big = h('button', {class:'bigbtn', onclick:function(){ go('elegir'); }}, h('span', {class:'s'}, 'Siguiente paso'), h('span', {class:'t'}, 'Elige tu especialización'));
+  } else if(ns){
+    msg = 'Ya dominas lo esencial. Ahora a sacarle todo el partido a ' + APPS[spec].name + '.';
+    big = h('button', {class:'bigbtn', onclick:function(){ go('leccion-' + ns.id); }}, h('span', {class:'s'}, 'Seguir con'), h('span', {class:'t'}, ns.title), h('span', {class:'s'}, TRACKS[spec].short + ', lección ' + ns.n + ' de ' + TRACKS[spec].lessons.length + '. Unos ' + ns.min + ' minutos.'));
+  } else {
+    msg = '¡Eres especialista en ' + APPS[spec].name + '! Sigue practicando con los retos o prueba otra IA.';
+    big = h('button', {class:'bigbtn', onclick:function(){ go('retos'); }}, h('span', {class:'s'}, 'Siguiente paso'), h('span', {class:'t'}, 'Retos para practicar en casa'));
+  }
+  var curTrack = !base ? 'base' : (spec || 'base');
+  var bar = h('div', {class:'progress7', role:'img', 'aria-label':trackDone(curTrack) + ' de ' + TRACKS[curTrack].lessons.length + ' lecciones hechas'}, TRACKS[curTrack].lessons.map(function(l){ var nx = nextIn(curTrack); return h('span', {class:S.done[l.id] ? 'on' : (nx && nx.id === l.id ? 'now' : null)}); }));
+
+  var extras = [];
+  extras.push(h('a', {class:'linkcard', href:'#tutor', 'data-ai':'on', hidden:!aiOn()}, h('span', {class:'em', 'aria-hidden':'true'}, '💬'), h('span', null, h('strong', null, 'Pregunta a tu tutor'), h('br'), h('span', {class:'small muted'}, 'Resuelve cualquier duda sobre la IA'))));
+  if(S.done.b3) extras.push(h('a', {class:'linkcard', href:'#entrenador'}, h('span', {class:'em', 'aria-hidden':'true'}, '🎯'), h('span', null, h('strong', null, 'Entrenador'), h('br'), h('span', {class:'small muted'}, 'Misiones y ejercicios para pedir mejor'))));
+  if(S.done.b6) extras.push(h('a', {class:'linkcard', href:'#retos'}, h('span', {class:'em', 'aria-hidden':'true'}, '🏠'), h('span', null, h('strong', null, 'Retos para ti'), h('br'), h('span', {class:'small muted'}, 'Ideas para probar en casa y tu diario'))));
+
+  var baseList = h('ol', {class:'path2'}, BASE.map(function(l){
+    var done = !!S.done[l.id], now = !!(nb && nb.id === l.id);
+    return h('li', {class:done ? 'done' : (now ? 'now' : null)}, h('a', {href:'#leccion-' + l.id},
+      h('span', {class:'st', 'aria-hidden':'true'}, done ? '✓' : String(l.n)), h('span', {class:'tt'}, l.title), h('span', {class:'lab'}, done ? 'Hecha' : (now ? 'Ahora' : ''))));
+  }));
+
+  var resetBtn = h('button', {class:'textbtn'}, 'Empezar de cero'), armed = false;
+  resetBtn.addEventListener('click', function(){
+    if(!armed){ armed = true; resetBtn.textContent = 'Toca otra vez para borrarlo todo'; setTimeout(function(){ armed = false; resetBtn.textContent = 'Empezar de cero'; }, 4000); return; }
+    S = blank(); save(); draft = null; go('bienvenida');
+  });
+
+  mount(
+    h('div', {style:'padding-top:28px'}, h('h1', null, 'Hola' + (p.name ? ', ' + p.name : '')), h('p', {class:'lead2'}, msg)),
+    bar, big, iosTip(),
+    h('div', {class:'section stack'}, h('h2', null, 'Para practicar'), extras,
+      !S.done.b3 ? h('p', {class:'small muted', style:'margin:0'}, 'Según avances, aquí irán apareciendo más cosas.') : null),
+    h('div', {class:'section'}, h('h2', null, 'Curso base'), baseList),
+    h('div', {class:'section'}, h('h2', null, 'Especializaciones'),
+      h('p', {class:'small muted'}, base ? 'Elige la de tu IA. Puedes hacer las tres.' : 'Cuando termines el curso base, podrás especializarte en tu IA.'),
+      h('div', {class:'tracks'}, ['chatgpt','gemini','claude'].map(function(k){ return trackCard(k, !base); }))),
+    h('div', {class:'foot2'}, h('button', {class:'textbtn', onclick:function(){ draft = null; go('perfil'); }}, 'Cambiar mis respuestas'), resetBtn)
+  );
+}
+
+function viewChoose(){
+  mount(topbar('Especialización'),
+    h('h1', {style:'margin-top:8px'}, '¿En qué IA te especializas?'),
+    h('p', {class:'muted', style:'margin:10px 0 18px'}, 'Elige la que vayas a usar más. Podrás hacer las demás cuando quieras.'),
+    h('div', {class:'stack'}, ['chatgpt','gemini','claude'].map(function(k){
+      var T = TRACKS[k];
+      return h('div', {class:'card stack'},
+        h('div', {class:'row'}, h('span', {class:'logo ' + k, style:'width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:#fff;font-weight:800'}, T.logo), h('h2', {style:'margin:0'}, APPS[k].name)),
+        h('p', {style:'margin:0'}, T.desc),
+        h('button', {class:'btn primary', onclick:function(){ S.profile.app = k; save(); go('ruta-' + k); }}, 'Elegir ' + APPS[k].name));
+    })));
+}
+
+function viewTrack(k){
+  var T = TRACKS[k], locked = k !== 'base' && !baseComplete(), nx = nextIn(k), done = trackDone(k);
+  var list = h('ol', {class:'path2'}, T.lessons.map(function(l){
+    var d = !!S.done[l.id], now = !!(nx && nx.id === l.id);
+    var row = [h('span', {class:'st', 'aria-hidden':'true'}, d ? '✓' : String(l.n)), h('span', {class:'tt'}, l.title), h('span', {class:'lab'}, d ? 'Hecha' : (now ? 'Ahora' : l.min + ' min'))];
+    return h('li', {class:d ? 'done' : (now ? 'now' : null)}, locked ? h('a', {'aria-disabled':'true', style:'opacity:.6'}, row) : h('a', {href:'#leccion-' + l.id}, row));
+  }));
+  mount(topbar(T.short),
+    h('div', {class:'row', style:'margin-top:10px'}, h('span', {class:'logo ' + k, style:'width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:1.3rem'}, T.logo)),
+    h('h1', {style:'margin-top:14px'}, T.name),
+    h('p', {class:'muted', style:'margin:10px 0 18px'}, T.desc),
+    locked ? tipBlock('🔒', 'Termina primero el **curso base**: estas lecciones dan por hecho que ya sabes pedir bien a la IA.') :
+      (nx ? h('button', {class:'bigbtn', onclick:function(){ go('leccion-' + nx.id); }}, h('span', {class:'s'}, done ? 'Seguir con' : 'Empezar con'), h('span', {class:'t'}, nx.title)) :
+        h('div', {class:'card next'}, h('h3', null, '¡Especialización completada!'), h('p', {style:'margin:6px 0 0'}, 'Ya sabes sacarle partido a ' + APPS[k].name + '.'))),
+    h('div', {class:'section'}, h('h2', null, 'Lecciones'), list),
+    !locked && k !== 'base' && P().app !== k ? h('button', {class:'btn ghost block', style:'margin-top:20px', onclick:function(){ S.profile.app = k; save(); toast(APPS[k].name + ' es ahora tu IA principal'); route(); }}, 'Hacer de ' + APPS[k].name + ' mi IA principal') : null
+  );
+}
+
+function renderBlock(b, first){
+  switch(b.t){
+    case 'p': return h('p', null, rt(b.x));
+    case 'chat': return chatBlock(b.msgs, first);
+    case 'list': return listBlock(b.title, b.items);
+    case 'tip': return tipBlock(b.ic, b.x);
+    case 'steps': return h('div', {class:'card'}, h('h3', {style:'margin-bottom:14px'}, b.title), h('ol', {class:'steps'}, b.items.map(function(x){ return h('li', null, rt(x)); })));
+    case 'appguide': {
+      var sel = APPS[P().app] ? P().app : 'chatgpt';
+      var seg = h('div', {class:'seg', role:'tablist', 'aria-label':'Elige una app'});
+      var panel = h('div', {class:'panel', role:'tabpanel'});
+      var sec = function(title, items, cls, ordered){ var lis = items.map(function(x){ return h('li', null, rt(x)); }); return [h('h4', null, title), ordered ? h('ol', {class:'steps'}, lis) : h('ul', {class:'clean ' + cls}, lis)]; };
+      var draw = function(){
+        seg.querySelectorAll('button').forEach(function(btn){ btn.setAttribute('aria-selected', btn.getAttribute('data-k') === sel ? 'true' : 'false'); });
+        var a = APPS[sel];
+        panel.replaceChildren();
+        append(panel, [
+          h('p', {class:'small muted', style:'margin:0 0 4px'}, a.name + ' ' + a.by + (sel === P().app ? '. Es la que elegiste.' : '.')),
+          h('p', {style:'margin:0'}, a.desc),
+          sec('Cómo instalarla', a.install, '', true), sec('Primer inicio', a.start, '', true),
+          sec('Para qué va mejor', a.best, 'pros'), sec('Limitaciones', a.limits, 'cons'),
+          h('a', {class:'btn soft block', href:a.url, target:'_blank', rel:'noopener', style:'margin-top:16px'}, 'Abrir ' + a.name)]);
+      };
+      ['chatgpt','gemini','claude'].forEach(function(k){ seg.append(h('button', {role:'tab', 'data-k':k, onclick:function(){ sel = k; draw(); }}, APPS[k].name)); });
+      draw();
+      return h('div', {class:'card'}, seg, panel);
+    }
+    case 'choose': return h('div', {class:'card'}, h('h3', {style:'margin-bottom:4px'}, '¿Cuál elijo?'), h('ul', {class:'clean'}, [
+      '**Si no lo tienes claro:** ChatGPT. Es la más conocida y encontrarás ayuda fácilmente.',
+      '**Si usas Android, Gmail y Google Calendar:** Gemini, porque se integra con tus cosas de Google.',
+      '**Si lo que más vas a hacer es escribir o entender textos y documentos:** Claude.',
+      '**Si quieres crear imágenes:** ChatGPT o Gemini.',
+      '**Truco:** puedes tener dos gratis y hacerles la misma pregunta. Quédate con la que mejor te entienda.'
+    ].map(function(x){ return h('li', null, rt(x)); })));
+    case 'recipe': return h('div', {class:'recipe'},
+      h('div', {class:'ing'}, h('span', {class:'em', 'aria-hidden':'true'}, '🧑'), h('p', null, rt('**Contexto.** Quién eres y cuál es tu situación: «Somos cuatro en casa», «Tengo 60 años», «Es para un niño de 9 años».'))),
+      h('div', {class:'ing'}, h('span', {class:'em', 'aria-hidden':'true'}, '🎯'), h('p', null, rt('**Tarea.** Qué quieres exactamente, con detalles: cuánto tiempo, cuánto dinero, para cuándo.'))),
+      h('div', {class:'ing'}, h('span', {class:'em', 'aria-hidden':'true'}, '📋'), h('p', null, rt('**Formato.** Cómo lo quieres: una lista, una tabla, 5 frases, paso a paso.'))));
+    case 'compare': return h('div', {class:'stack'},
+      h('div', {class:'card'}, h('span', {class:'label-bad'}, 'Así no'), h('div', {class:'prompt'}, b.bad), h('p', {class:'small muted', style:'margin:10px 0 0'}, 'La IA no sabe para quién es, qué necesitas ni cómo lo quieres, así que te dará algo genérico.')),
+      h('div', {class:'card'}, h('span', {class:'label-ok'}, 'Así sí'), h('div', {class:'prompt'}, promptNodes(b.good)), h('p', {class:'small muted', style:'margin:10px 0 0'}, 'Con contexto, una tarea concreta y el formato. Fíjate en la respuesta:')));
+    case 'coach': return h('a', {class:'btn soft block', href:'#entrenador'}, 'Practicar en el entrenador');
+    case 'ideas': { var ints = P().interests.length ? P().interests : ['cocina','casa']; return h('div', {class:'stack'}, ints.map(function(it){ return [ideaCard(it, 0), ideaCard(it, 1)]; })); }
+  }
+  return null;
+}
+
+function commentBox(id, useful){
+  var ta = h('textarea', {placeholder:useful ? 'Por ejemplo: me ha encantado lo de la foto de la nevera' : 'Por ejemplo: no entendí cómo pegar el texto', style:'min-height:80px', maxlength:'400', 'aria-label':'Comentario para ' + TUTOR}, S.comentarios[id] || '');
+  return h('div', {class:'stack'},
+    h('p', {class:'small', style:'margin:0'}, useful ? '¿Quieres contarle algo más a ' + TUTOR + '? Es opcional.' : '¿Qué no te ha quedado claro? Escríbelo y ' + TUTOR + ' lo verá.'),
+    ta, h('button', {class:'btn soft', onclick:function(){ S.comentarios[id] = ta.value.trim().slice(0, 400); save(); toast('Gracias. ' + TUTOR + ' lo verá.'); }}, 'Enviar comentario'));
+}
+function doubtCard(L){
+  var on = h('div', {class:'aicard', 'data-ai':'on', hidden:!aiOn()},
+    h('h3', null, '¿Tienes alguna duda?'),
+    h('p', {class:'small muted'}, 'Tu tutor con IA conoce esta lección. Pregúntale lo que quieras, aunque te parezca una tontería. No escribas datos personales.'),
+    aiChatBox({system:function(){ return tutorSys(L); }, aiName:'Tutor', placeholder:'Por ejemplo: ¿dónde está el botón para hablar?', onSend:function(q){ logDuda(L.id, q); }}));
+  var ta = h('textarea', {placeholder:'Escribe tu duda', style:'min-height:80px', maxlength:'300', 'aria-label':'Tu duda'});
+  var off = h('div', {class:'aicard stack', 'data-ai':'off', hidden:aiOn()},
+    h('h3', null, '¿Tienes alguna duda?'),
+    h('p', {class:'small muted', style:'margin:0'}, 'Escríbela y ' + TUTOR + ' la verá para ayudarte.'),
+    ta, h('button', {class:'btn soft', onclick:function(){ var v = ta.value.trim(); if(!v) return; logDuda(L.id, v); ta.value = ''; toast('Enviada. ' + TUTOR + ' la verá.'); }}, 'Enviar duda'));
+  return [on, off];
+}
+
+function viewLesson(id){
+  var L = lessonById(id); if(!L) return go('inicio');
+  var T = TRACKS[L.track];
+  if(L.track !== 'base' && !baseComplete()) return go('ruta-' + L.track);
+  var firstChat = true;
+  var content = L.blocks().map(function(b){ var anim = b.t === 'chat' && firstChat; if(b.t === 'chat') firstChat = false; return renderBlock(b, anim); });
+  var tryEl;
+  if(L.sandboxOnly){
+    tryEl = [
+      h('div', {class:'try', 'data-ai':'on', hidden:!aiOn()}, h('h3', null, L.tryTitle), h('p', {class:'small muted'}, 'Sin instalar nada: escribe aquí y la IA te contesta. Puedes cambiar el texto si quieres.'), sandboxBlock(L.tryIt(), true)),
+      h('div', {class:'card next stack', 'data-ai':'off', hidden:aiOn()}, h('h3', null, 'Lo siguiente'), h('p', {style:'margin:0'}, L.after))];
+  } else {
+    tryEl = tryCard(L.tryIt(), L.tryTitle, {note:L.tryNote, howto:L.track === 'base', noSandbox:L.noSandbox, app:L.track !== 'base' ? L.track : null});
+  }
+
+  var answers = L.quiz.map(function(){ return null; });
+  var finish = h('div', {class:'section'});
+  var idx = T.lessons.indexOf(L), nextL = T.lessons[idx + 1];
+  function drawFinish(){
+    finish.replaceChildren();
+    var all = answers.every(function(a){ return a !== null; });
+    if(!S.done[L.id]){
+      finish.append(h('button', {class:'btn primary block', disabled:!all, onclick:function(){ S.done[L.id] = Date.now(); save(); toast('¡Lección completada!'); drawFinish(); }}, all ? 'Marcar como hecha' : 'Responde las preguntas para terminar'));
+      return;
+    }
+    var u = S.useful[L.id];
+    var nextBtn;
+    if(nextL) nextBtn = h('button', {class:'btn primary', onclick:function(){ go('leccion-' + nextL.id); }}, 'Siguiente lección');
+    else if(L.track === 'base') nextBtn = h('button', {class:'btn primary', onclick:function(){ go(TRACKS[P().app] ? 'ruta-' + P().app : 'elegir'); }}, 'Ir a tu especialización');
+    else nextBtn = h('button', {class:'btn primary', onclick:function(){ go('retos'); }}, 'Ir a los retos');
+    finish.append(
+      h('div', {class:'card stack'},
+        h('h3', null, !nextL && L.track === 'base' ? '¡Curso base terminado!' : !nextL ? '¡Especialización terminada!' : '¡Lección hecha!'),
+        h('p', {class:'muted', style:'margin:0'}, '¿Te ha resultado útil? Tu respuesta ayuda a ' + TUTOR + ' a mejorar el curso.'),
+        h('div', {class:'row'},
+          h('button', {class:'chip', 'aria-pressed':u === true ? 'true' : 'false', onclick:function(){ S.useful[L.id] = true; save(); drawFinish(); }}, '👍 Sí'),
+          h('button', {class:'chip', 'aria-pressed':u === false ? 'true' : 'false', onclick:function(){ S.useful[L.id] = false; save(); drawFinish(); }}, '👎 No mucho')),
+        u !== undefined ? commentBox(L.id, u) : null),
+      h('div', {class:'row', style:'margin-top:14px'}, nextBtn, h('button', {class:'btn ghost', onclick:function(){ go('inicio'); }}, 'Inicio')));
+  }
+  var quiz = h('div', {class:'section'}, h('h2', null, 'Comprueba lo aprendido'));
+  L.quiz.forEach(function(q, qi){
+    var why = h('p', {class:'why', hidden:true});
+    var opts = q.o.map(function(text, oi){
+      return h('button', {class:'opt', onclick:function(){
+        if(answers[qi] !== null) return;
+        answers[qi] = oi;
+        S.quiz[L.id] = S.quiz[L.id] || {}; if(S.quiz[L.id][qi] === undefined){ S.quiz[L.id][qi] = oi === q.ok; save(); }
+        opts.forEach(function(b, bi){ b.disabled = true; if(bi === q.ok) b.classList.add('right'); if(bi === oi && oi !== q.ok) b.classList.add('wrong'); });
+        why.hidden = false; why.replaceChildren(h('strong', null, oi === q.ok ? '¡Correcto! ' : 'Casi. '), q.why);
+        drawFinish();
+      }}, text);
+    });
+    quiz.append(h('div', {class:'q'}, h('h3', null, q.q), opts, why));
+  });
+  if(S.done[L.id]) answers = answers.map(function(){ return -1; });
+  drawFinish();
+
+  mount(
+    topbar((L.track === 'base' ? 'Curso base' : T.short) + ', lección ' + L.n + ' de ' + T.lessons.length, L.track === 'base' ? 'inicio' : 'ruta-' + L.track),
+    h('h1', {style:'margin-top:8px'}, L.title),
+    h('p', {class:'muted', style:'margin:10px 0 22px'}, 'Unos ' + L.min + ' minutos'),
+    h('div', {class:'stack'}, content),
+    h('div', {class:'section'}, tryEl),
+    h('div', {class:'section'}, doubtCard(L)),
+    quiz, finish
+  );
+}
+
+function viewTutor(){
+  mount(topbar('Tutor'),
+    h('h1', {style:'margin-top:8px'}, 'Pregunta a tu tutor'),
+    h('p', {class:'muted', style:'margin:10px 0 18px'}, 'Cualquier duda sobre ChatGPT, Gemini, Claude o la IA en general. Sin prisas y sin preguntas tontas.'),
+    h('div', {'data-ai':'on', hidden:!aiOn(), class:'aicard'},
+      aiChatBox({system:function(){ return tutorSys(null); }, aiName:'Tutor', hello:'¡Hola' + (P().name ? ', ' + P().name : '') + '! ¿En qué te ayudo hoy?', placeholder:'Por ejemplo: ¿cómo le paso una foto a la IA?', onSend:function(q){ logDuda('general', q); }})),
+    h('div', {'data-ai':'off', hidden:aiOn(), class:'card'}, h('p', {style:'margin:0'}, 'El tutor con IA no está disponible ahora mismo. Puedes dejar tus dudas al final de cada lección y ' + TUTOR + ' las verá.')),
+    h('p', {class:'small muted', style:'margin-top:14px'}, 'No escribas datos personales. ' + TUTOR + ' puede ver las preguntas que haces para ayudarte mejor.'));
+}
+
+/* Revisión sin IA */
+function quickReview(t){
+  var low = t.toLowerCase(), words = t.split(/\s+/).filter(Boolean).length;
+  var hasCtx = /\b(soy|somos|tengo|tenemos|vivo|vivimos|mi|mis|me gusta|nos gusta|estoy|en casa|años)\b/.test(low);
+  var hasTask = /\b(dame|haz|hazme|escribe|escríbeme|explica|explícame|explicame|propón|propon|proponme|ayúdame|ayudame|dime|recomienda|recomiéndame|organiza|organízame|prepara|prepárame|traduce|tradúceme|resume|resúmeme|compara|inventa|crea|busca|sugiere|necesito|quiero)\b/.test(low);
+  var hasFormat = /\b(lista|tabla|pasos|paso a paso|puntos|frases|párrafo|resumen|breve|corto|corta|línea|líneas|por días)\b/.test(low) || /\ben \d+/.test(low);
+  var hasDetail = /\d/.test(low) || words >= 18;
+  var checks = [
+    {ok:hasCtx, name:'Contexto', yes:'Cuentas algo de tu situación.', no:'Cuéntale quién eres o para quién es.'},
+    {ok:hasTask, name:'Tarea', yes:'Dices claramente qué quieres.', no:'Empieza con un verbo: dame, explícame, escríbeme…'},
+    {ok:hasFormat, name:'Formato', yes:'Indicas cómo quieres la respuesta.', no:'Di cómo la quieres: lista, tabla, 5 frases…'},
+    {ok:hasDetail, name:'Detalles', yes:'Das detalles concretos.', no:'Añade un dato: cuánto tiempo, cuánto dinero, para cuándo.'}
+  ];
+  var better = t.replace(/\s+$/, ''); if(!/[.!?]$/.test(better)) better += '.';
+  if(!hasTask) better = 'Ayúdame con esto: ' + better;
+  if(!hasCtx) better = ctx() + '. ' + better;
+  if(!hasDetail) better += ' [Añade un detalle: para cuándo, cuánto tiempo o cuánto dinero].';
+  if(!hasFormat) better += ' Ponlo en una lista corta y con palabras sencillas.';
+  var score = checks.filter(function(c){ return c.ok; }).length + 1;
+  return {score:score, good:checks.filter(function(c){ return c.ok; }).map(function(c){ return c.name + ': ' + c.yes; }), fix:checks.filter(function(c){ return !c.ok; }).map(function(c){ return c.name + ': ' + c.no; }), better:better, passed:score >= 4};
+}
+function reviewPrompt(t, mission){
+  return 'Revisa la petición que ha escrito un alumno principiante para un asistente de IA (ChatGPT, Gemini o Claude). Evalúa si tiene contexto, una tarea clara, formato de respuesta y detalles concretos. No respondas a la petición en sí.\n' +
+    'Perfil del alumno: ' + JSON.stringify(profileSummary()) + '\n' +
+    (mission ? 'Misión que intenta superar: ' + mission.situacion + ' Objetivo: ' + mission.objetivo + '\n' : '') +
+    'Petición entre <<< y >>>:\n<<<' + t + '>>>\n' +
+    'Contesta SOLO con JSON: {"puntuacion": número del 1 al 5, "superada": ' + (mission ? 'true si la petición conseguiría el objetivo de la misión' : 'true si la puntuación es 4 o más') + ', "bien": [máximo 2 frases cortas], "mejorar": [máximo 2 frases cortas y concretas], "version_mejorada": "la petición reescrita en primera persona, usando [corchetes] para los datos que deba completar"}. Español de España, frases sencillas y tono amable.';
+}
+function normReview(r){
+  if(!r || typeof r !== 'object' || typeof r.version_mejorada !== 'string') throw {code:'bad_shape'};
+  var sc = Math.max(1, Math.min(5, Math.round(Number(r.puntuacion) || 3)));
+  var arr = function(a){ return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string'; }).slice(0, 2) : []; };
+  return {score:sc, good:arr(r.bien), fix:arr(r.mejorar), better:r.version_mejorada.slice(0, 1500), passed:typeof r.superada === 'boolean' ? r.superada : sc >= 4};
+}
+function reviewResult(res, original, onUse){
+  var box = h('div', {class:'stack'});
+  box.append(h('div', {class:'card stack'},
+    h('h3', null, 'Tu petición: ' + res.score + ' de 5'),
+    h('div', {class:'score', 'aria-hidden':'true'}, [1,2,3,4,5].map(function(i){ return h('span', {class:i <= res.score ? 'on' : null}); })),
+    res.good.length ? h('div', null, h('strong', null, 'Lo que está bien'), h('ul', {class:'clean'}, res.good.map(function(x){ return h('li', null, x); }))) : null,
+    res.fix.length ? h('div', null, h('strong', null, 'Para mejorar'), h('ul', {class:'clean'}, res.fix.map(function(x){ return h('li', null, x); }))) : null,
+    res.note ? h('p', {class:'small muted', style:'margin:0'}, res.note) : null));
+  box.append(h('div', {class:'try'}, h('h3', null, 'Versión mejorada'), h('div', {class:'prompt'}, promptNodes(res.better)),
+    h('div', {class:'row', style:'margin-top:12px'},
+      h('button', {class:'btn primary', onclick:function(){ copyText(res.better); }}, 'Copiar'),
+      onUse ? h('button', {class:'btn ghost', onclick:function(){ onUse(res.better); }}, 'Seguir mejorándola') : null)));
+  var cmpWrap = h('div', {'data-ai':'on', hidden:!aiOn()});
+  var cmpBtn = h('button', {class:'btn soft block'}, 'Ver la diferencia: responde a las dos');
+  cmpBtn.addEventListener('click', function(){
+    cmpBtn.disabled = true; cmpBtn.textContent = 'Preguntando a la IA…';
+    var a1 = h('div', {class:'ans muted'}, 'Pensando…'), a2 = h('div', {class:'ans muted'}, 'Pensando…');
+    cmpWrap.append(h('div', {class:'compare2', style:'margin-top:12px'},
+      h('div', {class:'card'}, h('span', {class:'label-bad'}, 'Con tu petición'), a1),
+      h('div', {class:'card'}, h('span', {class:'label-ok'}, 'Con la mejorada'), a2)));
+    var fill = function(el, p){ return aiAsk(p, {system:SANDBOX_SYS}).then(function(t){ el.classList.remove('muted'); el.replaceChildren(aiNodes(t)); }, function(e){ el.textContent = aiErr(e); }); };
+    Promise.all([fill(a1, original), fill(a2, res.better)]).finally(function(){ cmpBtn.remove(); });
+  });
+  cmpWrap.append(cmpBtn);
+  box.append(cmpWrap);
+  return box;
+}
+function runReview(t, mission, out, onUse, onDone){
+  if(!aiOn()){ var q = quickReview(t); out.replaceChildren(reviewResult(q, t, onUse)); if(onDone) onDone(q); applyAi(); return; }
+  out.replaceChildren(h('p', {class:'muted'}, 'Revisando…'));
+  aiJson(reviewPrompt(t, mission)).then(normReview).then(function(r){ r.note = 'Revisado con IA.'; out.replaceChildren(reviewResult(r, t, onUse)); if(onDone) onDone(r); applyAi(); })
+    .catch(function(e){ var q = quickReview(t); q.note = aiErr(e) + ' He hecho una revisión rápida.'; out.replaceChildren(reviewResult(q, t, onUse)); if(onDone) onDone(q); applyAi(); });
+}
+
+var coachTab = 'revisar';
+function viewCoach(){
+  var seg = h('div', {class:'seg', role:'tablist', 'aria-label':'Modo del entrenador'});
+  [['revisar','Revisar'],['misiones','Misiones'],['arregla','Arregla']].forEach(function(t){
+    seg.append(h('button', {role:'tab', 'aria-selected':coachTab === t[0] ? 'true' : 'false', onclick:function(){ coachTab = t[0]; viewCoach(); }}, t[1]));
+  });
+  var body;
+  if(coachTab === 'revisar'){
+    var ta = h('textarea', {placeholder:'Escribe aquí lo que le pedirías a la IA…', maxlength:'1200', 'aria-label':'Tu petición'});
+    var out = h('div', {class:'section', 'aria-live':'polite'});
+    var useIt = function(v){ ta.value = v; window.scrollTo({top:0, behavior:'smooth'}); ta.focus(); };
+    body = h('div', null,
+      h('p', {class:'muted'}, 'Escribe lo que le pedirías a la IA. Te digo qué tiene de bueno, te propongo una versión mejor y puedes ver cómo cambia la respuesta.'),
+      h('div', {class:'stack'}, ta,
+        h('p', {class:'small muted', style:'margin:0'}, 'O empieza con una petición floja:'),
+        h('div', {class:'chips'}, [scen().bad, 'ayuda con un email', 'qué regalo comprar'].map(function(x){ return h('button', {class:'chip', onclick:function(){ ta.value = x; ta.focus(); }}, x); })),
+        h('button', {class:'btn primary', onclick:function(){ var t = ta.value.trim(); if(!t){ toast('Escribe primero una petición.'); return; } runReview(t, null, out, useIt); }}, 'Revisar mi petición')),
+      out);
+  } else if(coachTab === 'misiones'){
+    var list = (S.aiMissions || []).concat(MISSIONS);
+    var genBtn = h('button', {class:'btn soft block', 'data-ai':'on', hidden:!aiOn()}, 'Crear una misión nueva para mí');
+    genBtn.addEventListener('click', function(){
+      genBtn.disabled = true; genBtn.textContent = 'Pensando una misión…';
+      aiJson('Inventa una misión de práctica para un principiante que aprende a pedir cosas a asistentes de IA, sobre su vida personal y en casa. Perfil: ' + JSON.stringify(profileSummary()) + '. Misiones que ya ha hecho: ' + JSON.stringify(Object.keys(S.misiones)) + '. Contesta SOLO con JSON: {"titulo":"máximo 5 palabras","nivel":"Fácil, Media o Reto","situacion":"una frase con la situación","objetivo":"una frase con lo que debe conseguir de la IA"}. Español de España.')
+        .then(function(m){
+          if(!m || typeof m.titulo !== 'string' || typeof m.situacion !== 'string' || typeof m.objetivo !== 'string') throw {code:'bad_shape'};
+          var mm = {id:'ai' + Date.now(), nivel:String(m.nivel || 'Media').slice(0, 10), titulo:m.titulo.slice(0, 60), situacion:m.situacion.slice(0, 300), objetivo:m.objetivo.slice(0, 300)};
+          S.aiMissions = [mm].concat(S.aiMissions || []).slice(0, 10); save(); go('mision-' + mm.id);
+        }).catch(function(e){ toast(aiErr(e)); genBtn.disabled = false; genBtn.textContent = 'Crear una misión nueva para mí'; });
+    });
+    body = h('div', {class:'stack'},
+      h('p', {class:'muted', style:'margin:0'}, 'Cada misión es una situación real. Escribe lo que le pedirías a la IA para resolverla y te digo si lo has conseguido.'),
+      genBtn,
+      list.map(function(m){
+        var done = S.misiones[m.id];
+        return h('button', {class:'mission' + (done && done.ok ? ' done' : ''), onclick:function(){ go('mision-' + m.id); }},
+          h('span', {class:'lv'}, m.nivel + (done ? (done.ok ? '. Superada ✓' : '. Inténtalo otra vez') : '')), h('strong', null, m.titulo), h('span', {class:'small muted'}, m.situacion));
+      }));
+  } else {
+    var i = S.fixIdx || 0, F = FIXES[i % FIXES.length], answered = false;
+    var why = h('p', {class:'why', hidden:true});
+    var opts = F.o.map(function(text, oi){
+      return h('button', {class:'fixopt', onclick:function(){
+        if(answered) return; answered = true;
+        opts.forEach(function(b, bi){ if(bi === F.ok) b.classList.add('right'); if(bi === oi && oi !== F.ok) b.classList.add('wrong'); });
+        why.hidden = false; why.replaceChildren(h('strong', null, oi === F.ok ? '¡Bien visto! ' : 'Casi. '), F.why);
+        nextB.hidden = false;
+      }}, promptNodes(text));
+    });
+    var nextB = h('button', {class:'btn primary block', hidden:true, onclick:function(){ S.fixIdx = i + 1; save(); viewCoach(); }}, 'Otra');
+    body = h('div', {class:'stack'},
+      h('p', {class:'muted', style:'margin:0'}, 'Alguien ha escrito una petición floja. ¿Cuál de estas versiones funcionaría mejor?'),
+      h('div', {class:'card'}, h('span', {class:'label-bad'}, 'La petición floja'), h('div', {class:'prompt'}, F.mala)),
+      h('div', null, opts), why, nextB,
+      h('p', {class:'small muted', style:'text-align:center'}, 'Ejercicio ' + ((i % FIXES.length) + 1) + ' de ' + FIXES.length));
+  }
+  mount(topbar('Entrenador'), h('h1', {style:'margin-top:8px; margin-bottom:16px'}, 'Entrenador'), seg, h('div', {class:'section', style:'margin-top:18px'}, body));
+}
+
+function viewMission(mid){
+  var m = (S.aiMissions || []).concat(MISSIONS).find(function(x){ return x.id === mid; });
+  if(!m) return go('entrenador');
+  var ta = h('textarea', {placeholder:'Escribe aquí lo que le pedirías a la IA…', maxlength:'1200', 'aria-label':'Tu petición para la misión'});
+  var out = h('div', {class:'section', 'aria-live':'polite'});
+  var status = h('div');
+  var useIt = function(v){ ta.value = v; window.scrollTo({top:0, behavior:'smooth'}); ta.focus(); };
+  mount(topbar('Misión', 'entrenador'),
+    h('span', {class:'badge warm', style:'margin-top:10px'}, m.nivel),
+    h('h1', {style:'margin-top:10px'}, m.titulo),
+    h('div', {class:'card stack', style:'margin-top:18px'}, h('p', {style:'margin:0'}, rt('**La situación:** ' + m.situacion)), h('p', {style:'margin:0'}, rt('**Tu objetivo:** ' + m.objetivo))),
+    h('div', {class:'section stack'}, ta, h('button', {class:'btn primary', onclick:function(){
+      var t = ta.value.trim(); if(!t){ toast('Escribe primero tu petición.'); return; }
+      runReview(t, m, out, useIt, function(r){
+        var prev = S.misiones[m.id];
+        S.misiones[m.id] = {ok:!!(r.passed || (prev && prev.ok)), score:Math.max(r.score, prev ? prev.score : 0), at:Date.now()}; save();
+        status.replaceChildren(r.passed ? tipBlock('🏆', '**¡Misión superada!** Prueba a enviar tu petición en la app de verdad.') : tipBlock('💪', 'Casi lo tienes. Mira las sugerencias e inténtalo otra vez.'));
+      });
+    }}, 'Comprobar')),
+    status, out);
+}
+
+function viewRetos(){
+  var ints = P().interests.length ? P().interests.slice() : INTERESTS.map(function(i){ return i.id; });
+  var tc = {}; Object.keys(S.tried).forEach(function(k){ var it = k.split(':')[0]; tc[it] = (tc[it] || 0) + 1; });
+  ints.sort(function(a, b){ return (tc[b] || 0) - (tc[a] || 0); });
+  var groups = ints.map(function(it){
+    return h('div', {class:'section'}, h('h2', null, interestOf(it).emoji + ' ' + interestOf(it).label),
+      tc[it] ? h('p', {class:'muted small'}, 'Has probado ' + tc[it] + ' de ' + IDEAS[it].length) : null,
+      h('div', {class:'stack'}, IDEAS[it].map(function(_, i){ return ideaCard(it, i, {track:true}); })));
+  });
+  var others = INTERESTS.filter(function(i){ return ints.indexOf(i.id) === -1; });
+  var aiList = h('div', {class:'stack'});
+  function drawAiList(){
+    aiList.replaceChildren();
+    S.aiIdeas.forEach(function(idea){
+      var key = 'ai:' + idea.id, tried = !!S.tried[key];
+      aiList.append(h('div', {class:'idea' + (tried ? ' tried' : '')},
+        h('span', {class:'tag'}, '✨ Pensado para ti'), h('h3', null, idea.titulo),
+        idea.por_que ? h('p', {class:'small muted', style:'margin:0'}, idea.por_que) : null,
+        h('div', {class:'prompt'}, promptNodes(idea.prompt)),
+        h('div', {class:'row'}, h('button', {class:'btn ghost', onclick:function(){ copyText(idea.prompt); }}, 'Copiar'),
+          h('button', {class:'btn ' + (tried ? 'soft' : 'primary'), onclick:function(){ if(S.tried[key]) delete S.tried[key]; else { S.tried[key] = Date.now(); toast('¡Bien hecho!'); } save(); drawAiList(); }}, tried ? 'Probado ✓' : 'Lo he probado'))));
+    });
+  }
+  drawAiList();
+  var aiMsg = h('p', {class:'small muted', 'aria-live':'polite'});
+  var aiBtn = h('button', {class:'btn primary block'}, 'Pedir ideas nuevas para mí');
+  aiBtn.addEventListener('click', function(){
+    aiBtn.disabled = true; aiMsg.textContent = 'Pensando ideas para ti…';
+    var triedNames = Object.keys(S.tried).map(function(k){ var p = k.split(':'); if(p[0] === 'ai'){ var f = S.aiIdeas.find(function(x){ return String(x.id) === p[1]; }); return f ? f.titulo : null; } return IDEAS[p[0]] && IDEAS[p[0]][+p[1]] ? IDEAS[p[0]][+p[1]].t : null; }).filter(Boolean);
+    aiJson('Diseña 3 retos nuevos y concretos para una persona que aprende a usar asistentes de IA (ChatGPT, Gemini o Claude) en su vida personal y en casa, desde el móvil.\nPerfil: ' + JSON.stringify(profileSummary()) + '\nRetos que ya ha probado: ' + JSON.stringify(triedNames.slice(-20)) + '\nSu diario: ' + JSON.stringify(S.diary.slice(-10).map(function(d){ return d.x; })) + '\nDeben ser distintos de lo ya probado, hacerse en unos 5 minutos, apoyarse en lo que le ha funcionado y, si encaja, aprovechar funciones propias de su app principal. Seguros: sin pedir datos personales, diagnósticos ni decisiones de dinero.\nContesta SOLO con JSON: {"retos":[{"titulo":"máximo 6 palabras","por_que":"una frase que conecte con su perfil","prompt":"la petición lista para copiar, en primera persona, con [corchetes] para los datos que deba completar"}]}. Español de España, frases sencillas.')
+      .then(function(res){
+        var list = res && Array.isArray(res.retos) ? res.retos.filter(function(x){ return x && typeof x.titulo === 'string' && typeof x.prompt === 'string'; }).slice(0, 3) : [];
+        if(!list.length) throw {code:'bad_shape'};
+        var base = Date.now();
+        list.forEach(function(x, i){ S.aiIdeas.unshift({id:base + i, titulo:x.titulo.slice(0, 80), por_que:typeof x.por_que === 'string' ? x.por_que.slice(0, 200) : '', prompt:x.prompt.slice(0, 800)}); });
+        S.aiIdeas = S.aiIdeas.slice(0, 15); save(); drawAiList(); aiMsg.textContent = 'Tienes 3 ideas nuevas.';
+      }).catch(function(e){ aiMsg.textContent = aiErr(e); }).finally(function(){ aiBtn.disabled = false; });
+  });
+  mount(topbar('Retos'),
+    h('h1', {style:'margin-top:8px'}, 'Retos para ti'),
+    h('p', {class:'muted', style:'margin:10px 0 0'}, 'Elige uno, cópialo, cambia lo resaltado y pruébalo. Luego márcalo como probado: el orden se adapta a lo que más usas.'),
+    h('div', {class:'section'}, h('h2', null, 'Ideas nuevas solo para ti'),
+      h('div', {'data-ai':'on', hidden:!aiOn(), class:'stack'}, h('p', {class:'muted small', style:'margin:0'}, 'La IA mira tus respuestas, lo que has probado y tu diario, y te propone retos nuevos.'), aiBtn, aiMsg),
+      h('p', {class:'muted small', 'data-ai':'off', hidden:aiOn()}, 'Cuantos más retos marques como probados, más arriba saldrán los temas que mejor te funcionan.'),
+      aiList),
+    h('div', {class:'section'}, diaryCard()),
+    groups,
+    others.length ? h('div', {class:'section'}, h('h2', null, 'Prueba algo distinto'), h('div', {class:'stack'}, others.slice(0, 3).map(function(it){ return ideaCard(it.id, 0, {track:true}); }))) : null);
+}
+
+/* ---------- Panel de administración ---------- */
+var INT_LABEL = {}; INTERESTS.forEach(function(i){ INT_LABEL[i.id] = i.label; });
+var CASA_LABEL = {}; CASA.forEach(function(c){ CASA_LABEL[c.id] = c.label; });
+var META_LABEL = {}; METAS.forEach(function(m){ META_LABEL[m.id] = m.label; });
+var APP_LABEL = {chatgpt:'ChatGPT', gemini:'Gemini', claude:'Claude', nose:'Aún no lo sabe'};
+function retoLabel(k){ if(k.indexOf('ai:') === 0) return 'Ideas generadas con IA'; var p = k.split(':'); return IDEAS[p[0]] && IDEAS[p[0]][+p[1]] ? IDEAS[p[0]][+p[1]].t : k; }
+function lessonsDoneOf(r){ return Object.keys(r.lecciones || {}).length; }
+function pct(a, b){ return b ? Math.round(a / b * 100) : 0; }
+function hbars(items, total, unit){
+  var max = Math.max.apply(null, [1].concat(items.map(function(i){ return i.value; })));
+  return h('div', {class:'hbars'}, items.map(function(i){
+    return h('div', {class:'hbar'}, h('span', null, i.label), h('span', {class:'track'}, h('i', {style:'width:' + pct(i.value, total || max) + '%'})),
+      h('span', {class:'v'}, unit === '%' ? (i.total ? i.value + ' %' : '—') : i.value + (total ? ' de ' + total : '')));
+  }));
+}
+function countItems(rows, fn, labels){
+  var c = {}; rows.forEach(function(r){ [].concat(fn(r) || []).forEach(function(k){ if(k) c[k] = (c[k] || 0) + 1; }); });
+  return Object.keys(c).sort(function(a, b){ return c[b] - c[a]; }).map(function(k){ return {label:(labels && labels[k]) || (labels === retoLabel ? retoLabel(k) : k), value:c[k]}; });
+}
+
+function viewPanel(){
+  app.classList.add('wide');
+  var cloud = window.__cloud;
+  if(!cloud || !cloud.user){
+    return mount(topbar('Panel'), h('div', {class:'card', style:'margin-top:20px'}, h('h2', null, 'Conectando con Firebase…'), h('p', {class:'muted', style:'margin:0'}, 'Si este mensaje no desaparece, revisa la configuración de Firebase al final del archivo.')));
+  }
+  var u = cloud.user();
+  if(!u || !u.admin){
+    var msg = h('p', {class:'small', style:'color:var(--bad)'});
+    return mount(topbar('Panel'), h('div', {class:'card stack', style:'max-width:440px; margin:12vh auto 0; text-align:center'},
+      h('h1', null, 'Panel del curso'),
+      h('p', {class:'muted', style:'margin:0'}, u && !u.isAnonymous ? 'La cuenta ' + u.email + ' no tiene acceso.' : 'Entra con tu cuenta de Google de administrador.'),
+      msg,
+      h('button', {class:'btn primary', onclick:function(){ cloud.signInAdmin().then(function(ok){ if(!ok) msg.textContent = 'Esa cuenta no está autorizada.'; route(); }, function(e){ msg.textContent = 'No se ha podido entrar: ' + (e.code || e.message); }); }}, 'Entrar con Google'),
+      u && !u.isAnonymous ? h('button', {class:'btn ghost', onclick:function(){ cloud.signOutAdmin().then(route); }}, 'Salir') : null));
+  }
+  mount(h('p', {class:'muted', style:'padding:30px 0'}, 'Cargando datos…'));
+  cloud.listAll().then(function(rows){ renderPanel(u, rows.filter(function(r){ return r.id !== u.uid; })); }, function(e){
+    mount(topbar('Panel'), h('div', {class:'card'}, h('h2', null, 'No se han podido leer los datos'), h('p', {class:'muted'}, 'Comprueba que tu correo está en las reglas de Firestore y que las has publicado.'), h('p', {class:'small muted'}, e.code || e.message)));
+  });
+}
+function renderPanel(u, rows){
+  var cloud = window.__cloud, N = rows.length, now = Date.now(), week = 7 * 864e5;
+  var head = h('div', {class:'row', style:'justify-content:space-between; padding:26px 0 18px'},
+    h('div', null, h('h1', null, 'Panel del curso'), h('p', {class:'muted small', style:'margin:6px 0 0'}, 'Sesión de ' + u.email)),
+    h('div', {class:'row'}, h('button', {class:'btn ghost', onclick:viewPanel}, 'Actualizar'), h('button', {class:'btn ghost', onclick:function(){ app.classList.remove('wide'); go('inicio'); }}, 'Ver el curso'), h('button', {class:'btn ghost', onclick:function(){ cloud.signOutAdmin().then(function(){ app.classList.remove('wide'); go('inicio'); }); }}, 'Salir')));
+  if(!N) return mount(head, h('div', {class:'card', style:'text-align:center; padding:50px 20px'}, h('h2', null, 'Aún no hay alumnos'), h('p', {class:'muted', style:'margin:0'}, 'Cuando alguien rellene su nombre en el curso, aparecerá aquí.')));
+
+  var active = rows.filter(function(r){ return now - (r.ultimaVisita || 0) < week; }).length;
+  var baseDoneN = rows.filter(function(r){ return BASE.every(function(l){ return r.lecciones && r.lecciones[l.id]; }); }).length;
+  var specN = rows.filter(function(r){ return ALL_LESSONS.some(function(l){ return l.track !== 'base' && r.lecciones && r.lecciones[l.id]; }); }).length;
+  var kpis = h('div', {class:'kpis'}, [['Alumnos', N], ['Activos esta semana', active], ['Curso base terminado', baseDoneN], ['Haciendo especialización', specN]].map(function(k){ return h('div', {class:'card kpi'}, h('div', {class:'n'}, String(k[1])), h('div', {class:'l'}, k[0])); }));
+
+  var funnel = function(k){ return hbars(TRACKS[k].lessons.map(function(l){ return {label:l.n + '. ' + l.title, value:rows.filter(function(r){ return r.lecciones && r.lecciones[l.id]; }).length}; }), N); };
+  var fbRows = ALL_LESSONS.map(function(l){
+    var up = rows.filter(function(r){ return r.utilidad && r.utilidad[l.id] === true; }).length, down = rows.filter(function(r){ return r.utilidad && r.utilidad[l.id] === false; }).length;
+    if(!up && !down) return null;
+    return h('div', {class:'fbrow'}, h('span', null, TRACKS[l.track].short + ' ' + l.n + '. ' + l.title), h('span', {class:'pill up'}, '👍 ' + up), h('span', {class:'pill down'}, '👎 ' + down));
+  }).filter(Boolean);
+  var notes = [];
+  rows.forEach(function(r){
+    Object.keys(r.comentarios || {}).forEach(function(lid){ var t = r.comentarios[lid]; var l = lessonById(lid); if(t) notes.push({kind:'Comentario', name:r.nombre, where:l ? l.title : lid, text:t, at:r.actualizado}); });
+    (r.dudas || []).forEach(function(d){ var l = lessonById(d.l); notes.push({kind:'Duda', name:r.nombre, where:l ? l.title : 'Tutor general', text:d.q, at:d.at}); });
+  });
+  notes.sort(function(a, b){ return (b.at || 0) - (a.at || 0); });
+  var quizItems = ALL_LESSONS.map(function(l){ var ok = 0, total = 0; rows.forEach(function(r){ var q = (r.quiz || {})[l.id] || {}; Object.keys(q).forEach(function(k){ total++; if(q[k] === true) ok++; }); }); return {label:TRACKS[l.track].short + ' ' + l.n, value:pct(ok, total), total:total}; }).filter(function(i){ return i.total; });
+  var missionsItems = MISSIONS.map(function(m){ return {label:m.titulo, value:rows.filter(function(r){ return r.misiones && r.misiones[m.id] && r.misiones[m.id].ok; }).length}; });
+
+  var aiOut = h('div', {class:'aiout', hidden:true});
+  var aiBtn = h('button', {class:'btn primary', 'data-ai':'on', hidden:!aiOn()}, 'Resumir con IA qué les cuesta');
+  aiBtn.addEventListener('click', function(){
+    aiBtn.disabled = true; aiOut.hidden = false; aiOut.textContent = 'Analizando…';
+    var data = {alumnos:N, lecciones_completadas:ALL_LESSONS.map(function(l){ return l.id + ' ' + l.title + ': ' + rows.filter(function(r){ return r.lecciones && r.lecciones[l.id]; }).length; }), valoraciones_negativas:fbRows.length, notas:notes.slice(0, 60).map(function(n){ return n.kind + ' en «' + n.where + '»: ' + n.text; })};
+    aiAsk('Eres un asesor pedagógico. Analiza estos datos de un curso para aprender a usar asistentes de IA, dirigido a personas sin experiencia tecnológica. Resume en español de España, en menos de 200 palabras: 1) dónde se atascan, 2) dudas frecuentes, 3) tres mejoras concretas para el curso. Datos: ' + JSON.stringify(data))
+      .then(function(t){ aiOut.replaceChildren(aiNodes(t)); }, function(e){ aiOut.textContent = aiErr(e); }).finally(function(){ aiBtn.disabled = false; });
+  });
+
+  var tbody = h('tbody');
+  rows.slice().sort(function(a, b){ return (b.ultimaVisita || 0) - (a.ultimaVisita || 0); }).forEach(function(r){
+    var spec = (r.perfil || {}).app;
+    var tr = h('tr', {class:'main', tabindex:'0', 'aria-expanded':'false'},
+      h('td', null, h('strong', null, r.nombre || 'Sin nombre')),
+      h('td', null, fmtDate(r.ultimaVisita)),
+      h('td', null, h('span', {class:'dots7', 'aria-label':'Curso base'}, BASE.map(function(l){ return h('span', {class:r.lecciones && r.lecciones[l.id] ? 'on' : null}); }))),
+      h('td', null, TRACKS[spec] ? APP_LABEL[spec] + ' ' + TRACKS[spec].lessons.filter(function(l){ return r.lecciones && r.lecciones[l.id]; }).length + '/' + TRACKS[spec].lessons.length : '—'),
+      h('td', {class:'num'}, String((r.dudas || []).length)),
+      h('td', {class:'num'}, String(r.visitas || 0)));
+    var detail = h('tr', {class:'detail', hidden:true}, h('td', {colspan:'6'}, studentDetail(r)));
+    var toggle = function(){ detail.hidden = !detail.hidden; tr.setAttribute('aria-expanded', detail.hidden ? 'false' : 'true'); };
+    tr.addEventListener('click', toggle);
+    tr.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); toggle(); } });
+    tbody.append(tr, detail);
+  });
+
+  mount(head, kpis,
+    h('div', {class:'card', style:'margin-top:14px'}, h('h2', null, 'Alumnos'), h('p', {class:'muted small', style:'margin-top:-6px'}, 'Toca un alumno para ver su detalle.'),
+      h('div', {class:'tablewrap'}, h('table', {class:'students'},
+        h('thead', null, h('tr', null, h('th', null, 'Nombre'), h('th', null, 'Última visita'), h('th', null, 'Curso base'), h('th', null, 'Especialización'), h('th', {class:'num'}, 'Dudas'), h('th', {class:'num'}, 'Visitas'))), tbody))),
+    h('div', {class:'card', style:'margin-top:14px'}, h('h2', null, 'Dudas y comentarios'), h('div', {class:'row', style:'margin-bottom:10px'}, aiBtn), aiOut,
+      notes.length ? notes.slice(0, 40).map(function(n){ return h('div', {class:'note'}, h('div', {class:'who'}, n.kind + ' de ' + n.name + ', en «' + n.where + '», ' + fmtDay(n.at)), h('div', null, n.text)); }) : h('p', {class:'muted', style:'margin:0'}, 'Todavía no hay dudas ni comentarios.')),
+    h('div', {class:'pgrid two'},
+      h('div', {class:'card'}, h('h2', null, 'Curso base: hasta dónde llegan'), funnel('base')),
+      h('div', {class:'card'}, h('h2', null, '¿Les resulta útil?'), fbRows.length ? fbRows : h('p', {class:'muted', style:'margin:0'}, 'Sin valoraciones todavía.'))),
+    h('div', {class:'pgrid two'}, ['chatgpt','gemini','claude'].map(function(k){ return h('div', {class:'card'}, h('h2', null, TRACKS[k].name), funnel(k)); }).concat([
+      h('div', {class:'card'}, h('h2', null, 'Misiones superadas'), hbars(missionsItems, N))])),
+    h('div', {class:'pgrid two'},
+      h('div', {class:'card'}, h('h2', null, 'Aciertos en los tests'), quizItems.length ? hbars(quizItems, 100, '%') : h('p', {class:'muted', style:'margin:0'}, 'Sin datos.')),
+      h('div', {class:'card'}, h('h2', null, 'Retos más probados'), (function(){ var it = countItems(rows, function(r){ return Object.keys(r.retos || {}); }, retoLabel).slice(0, 10); return it.length ? hbars(it, N) : h('p', {class:'muted', style:'margin:0'}, 'Nadie ha marcado retos todavía.'); })())),
+    h('div', {class:'pgrid two'},
+      h('div', {class:'card'}, h('h2', null, 'Qué les interesa'), hbars(countItems(rows, function(r){ return (r.perfil || {}).interests; }, INT_LABEL), N)),
+      h('div', {class:'card'}, h('h2', null, 'App principal'), hbars(countItems(rows, function(r){ return (r.perfil || {}).app; }, APP_LABEL), N)))
+  );
+}
+function studentDetail(r){
+  var p = r.perfil || {}, cloud = window.__cloud;
+  var trackList = function(k){ return h('div', null, h('h3', {style:'font-size:1rem; margin:10px 0 4px'}, TRACKS[k].name), h('ul', {style:'margin:0; padding-left:18px'}, TRACKS[k].lessons.map(function(l){
+    var d = r.lecciones && r.lecciones[l.id], uu = r.utilidad ? r.utilidad[l.id] : undefined;
+    return h('li', null, (d ? '✓ ' : '· ') + l.title + (d ? ' (' + fmtDay(d) + ')' : '') + (uu === true ? ' 👍' : uu === false ? ' 👎' : ''));
+  }))); };
+  var tips = h('div', {class:'aiout', hidden:true});
+  var tipBtn = h('button', {class:'btn soft', 'data-ai':'on', hidden:!aiOn()}, '¿Cómo puedo ayudarle?');
+  tipBtn.addEventListener('click', function(e){
+    e.stopPropagation(); tipBtn.disabled = true; tips.hidden = false; tips.textContent = 'Pensando…';
+    var data = {nombre:r.nombre, perfil:{intereses:(p.interests || []).map(function(k){ return INT_LABEL[k] || k; }), casa:CASA_LABEL[p.casa], app:APP_LABEL[p.app], objetivo:META_LABEL[p.meta]},
+      lecciones_hechas:Object.keys(r.lecciones || {}).map(function(id){ var l = lessonById(id); return l ? l.title : id; }), valoraciones_negativas:Object.keys(r.utilidad || {}).filter(function(k){ return r.utilidad[k] === false; }).map(function(id){ var l = lessonById(id); return l ? l.title : id; }),
+      comentarios:r.comentarios || {}, dudas:(r.dudas || []).slice(-15).map(function(d){ return d.q; }), diario:(r.diario || []).slice(-10).map(function(d){ return d.x; }), ultima_visita_hace_dias:Math.round((Date.now() - (r.ultimaVisita || 0)) / 864e5)};
+    aiAsk('Eres un asesor que ayuda a ' + TUTOR + ' a acompañar a un amigo que está aprendiendo a usar asistentes de IA y no tiene experiencia con la tecnología. Con estos datos, sugiere 3 acciones concretas para ayudarle esta semana (por ejemplo, qué practicar juntos o qué duda resolverle), en español de España y menos de 130 palabras. Datos: ' + JSON.stringify(data))
+      .then(function(t){ tips.replaceChildren(aiNodes(t)); }, function(err){ tips.textContent = aiErr(err); }).finally(function(){ tipBtn.disabled = false; });
+  });
+  var del = h('button', {class:'btn ghost', style:'color:var(--bad); border-color:var(--bad)'}, 'Borrar alumno'), armed = false;
+  del.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(!armed){ armed = true; del.textContent = 'Pulsa otra vez para borrarlo'; setTimeout(function(){ armed = false; del.textContent = 'Borrar alumno'; }, 4000); return; }
+    cloud.remove(r.id).then(viewPanel, function(){ del.textContent = 'No se ha podido borrar'; });
+  });
+  return h('div', {class:'stack', style:'padding:6px 0'},
+    h('p', {class:'small', style:'margin:0'}, 'Intereses: ' + ((p.interests || []).map(function(k){ return INT_LABEL[k] || k; }).join(', ') || '—') + '. Casa: ' + (CASA_LABEL[p.casa] || '—') + '. App: ' + (APP_LABEL[p.app] || '—') + '. Objetivo: ' + (META_LABEL[p.meta] || '—') + '. Empezó: ' + fmtDay(r.creado) + '.'),
+    h('div', {class:'row'}, tipBtn), tips,
+    trackList('base'), TRACKS[p.app] ? trackList(p.app) : null,
+    (r.dudas || []).length ? h('div', null, h('h3', {style:'font-size:1rem; margin:10px 0 4px'}, 'Últimas dudas'), h('ul', {style:'margin:0; padding-left:18px'}, (r.dudas || []).slice(-8).reverse().map(function(d){ return h('li', null, fmtDay(d.at) + ': ' + d.q); }))) : null,
+    (r.diario || []).length ? h('div', null, h('h3', {style:'font-size:1rem; margin:10px 0 4px'}, 'Diario'), h('ul', {style:'margin:0; padding-left:18px'}, (r.diario || []).slice(-8).reverse().map(function(d){ return h('li', null, fmtDay(d.at) + ': ' + d.x); }))) : null,
+    h('div', {class:'row', style:'justify-content:space-between'}, h('span', {class:'small muted'}, 'ID de dispositivo: ' + r.id), del));
+}
+
+/* ---------- Navegación ---------- */
+function go(name){ if(location.hash === '#' + name) route(); else location.hash = name; }
+function route(){
+  var hs = (location.hash || '').slice(1);
+  if(hs !== 'panel') app.classList.remove('wide');
+  if(hs === 'panel') return viewPanel();
+  if(hs === 'perfil') return viewProfile();
+  draft = null;
+  if(!S.profile) return viewWelcome();
+  var m;
+  if((m = /^leccion-([a-z]+\d+)$/.exec(hs))) return viewLesson(m[1]);
+  if((m = /^ruta-(base|chatgpt|gemini|claude)$/.exec(hs))) return viewTrack(m[1]);
+  if((m = /^mision-([a-z0-9]+)$/.exec(hs))) return viewMission(m[1]);
+  if(hs === 'elegir') return viewChoose();
+  if(hs === 'entrenador') return viewCoach();
+  if(hs === 'retos') return viewRetos();
+  if(hs === 'tutor') return viewTutor();
+  return viewHome();
+}
+window.addEventListener('hashchange', function(){ route(); window.scrollTo(0, 0); });
+window.addEventListener('ai-ready', applyAi);
+window.addEventListener('auth-change', function(){ if(location.hash === '#panel') viewPanel(); });
+window.addEventListener('cloud-ready', function(e){
+  var r = e.detail && e.detail.remote;
+  if(r && (r.actualizado || 0) > (S.actualizado || 0)){
+    var pf = r.perfil || {};
+    S = Object.assign(blank(), {
+      profile:{name:r.nombre || '', interests:pf.interests || [], casa:pf.casa || '', app:pf.app || '', meta:pf.meta || ''},
+      done:r.lecciones || {}, useful:r.utilidad || {}, tried:r.retos || {}, diary:r.diario || [], quiz:r.quiz || {}, comentarios:r.comentarios || {},
+      dudas:r.dudas || [], misiones:r.misiones || {}, visitas:r.visitas || 0, creado:r.creado, actualizado:r.actualizado,
+      aiIdeas:S.aiIdeas || [], aiMissions:S.aiMissions || [], fixIdx:S.fixIdx || 0
+    });
+    try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(_){}
+    draft = null; route();
+  } else cloudPush();
+  if(location.hash === '#panel') viewPanel();
+});
+S.visitas = (S.visitas || 0) + 1; S.ultimaVisita = Date.now();
+if(S.profile) save();
+route();
+})();
+
+</script>
+<script type="module">
+/* =====================================================================
+   CONFIGURACIÓN: rellena estos datos (ver la guía LEEME.md)
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCkQzcFyhb50xCCA2scTubQSJSJSRswTUM",
+  authDomain: "ia-day-to-day.firebaseapp.com",
+  projectId: "ia-day-to-day",
+  storageBucket: "ia-day-to-day.firebasestorage.app",
+  messagingSenderId: "226148376052",
+  appId: "1:226148376052:web:91164f2ec61910d2f16da1",
+  measurementId: "G-5W94QKVW6L"
+};
+// Correos de Google que pueden entrar al panel (#panel). Deben coincidir con firestore.rules.
+const ADMIN_EMAILS = ["sant.fran@gmail.com"];
+// Modelos de Gemini que se prueban por orden. Si Google retira uno, se usa el siguiente.
+// Comprueba los nombres vigentes en la documentación de Firebase AI Logic.
+const AI_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+// Opcional pero recomendado: clave de sitio de reCAPTCHA v3 para App Check (protege tu cuota de IA).
+const APP_CHECK_SITE_KEY = "";
+/* ===================================================================== */
+
+const FB = "https://www.gstatic.com/firebasejs/12.19.0/";
+const bus = (name, detail) => window.dispatchEvent(new CustomEvent(name, { detail }));
+let pending = null, timer = null, current = null, api = null;
+async function flush(){
+  if(!current || !pending || !api) return;
+  const data = pending; pending = null;
+  try{ await api.setDoc(api.doc(api.db, "alumnos", current.uid), data); }
+  catch(e){ console.warn("No se ha podido guardar en Firebase", e); }
+}
+window.__cloud = { save(data){ pending = data; clearTimeout(timer); timer = setTimeout(flush, 1500); } };
+
+(async () => {
+  if(!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("PEGA")){ console.warn("Firebase sin configurar: el curso funciona solo en este dispositivo."); return; }
+  try{
+    const [A, U, F] = await Promise.all([import(FB + "firebase-app.js"), import(FB + "firebase-auth.js"), import(FB + "firebase-firestore.js")]);
+    const app = A.initializeApp(FIREBASE_CONFIG);
+    if(APP_CHECK_SITE_KEY){
+      try{ const C = await import(FB + "firebase-app-check.js"); C.initializeAppCheck(app, { provider:new C.ReCaptchaV3Provider(APP_CHECK_SITE_KEY), isTokenAutoRefreshEnabled:true }); }
+      catch(e){ console.warn("App Check no disponible", e); }
+    }
+    const auth = U.getAuth(app);
+    const db = F.getFirestore(app);
+    api = { db, doc:F.doc, setDoc:F.setDoc };
+    const isAdmin = (u) => !!u && !u.isAnonymous && !!u.email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(u.email.toLowerCase());
+    Object.assign(window.__cloud, {
+      user: () => current ? { uid:current.uid, email:current.email || "", isAnonymous:current.isAnonymous, admin:isAdmin(current) } : null,
+      async signInAdmin(){ const r = await U.signInWithPopup(auth, new U.GoogleAuthProvider()); return isAdmin(r.user); },
+      async signOutAdmin(){ await U.signOut(auth); await U.signInAnonymously(auth); },
+      async listAll(){ const s = await F.getDocs(F.collection(db, "alumnos")); return s.docs.map(d => ({ id:d.id, ...d.data() })); },
+      async remove(id){ await F.deleteDoc(F.doc(db, "alumnos", id)); }
+    });
+    let first = true;
+    U.onAuthStateChanged(auth, async (u) => {
+      current = u;
+      if(!u) return;
+      if(first){
+        first = false;
+        let remote = null;
+        try{ const s = await F.getDoc(F.doc(db, "alumnos", u.uid)); remote = s.exists() ? s.data() : null; }
+        catch(e){ console.warn("No se ha podido leer de Firebase", e); }
+        bus("cloud-ready", { remote });
+      }
+      bus("auth-change", window.__cloud.user());
+      flush();
+    });
+    await auth.authStateReady();
+    if(!auth.currentUser) await U.signInAnonymously(auth);
+
+    // IA gratuita: Gemini Developer API a través de Firebase AI Logic
+    try{
+      const G = await import(FB + "firebase-ai.js");
+      const ai = G.getAI(app, { backend:new G.GoogleAIBackend() });
+      const model = (name, system, json) => G.getGenerativeModel(ai, { model:name, systemInstruction:system, generationConfig: json ? { responseMimeType:"application/json" } : undefined });
+      const missing = (e) => /not.?found|404|not supported|unsupported/i.test(String(e && (e.message || e)));
+      const tryModels = async (fn) => { let last; for(const m of AI_MODELS){ try{ return await fn(m); }catch(e){ last = e; if(!missing(e)) throw e; } } throw last; };
+      window.__ai = {
+        ask: (prompt, opts = {}) => tryModels(async (m) => (await model(m, opts.system, opts.json).generateContent(prompt)).response.text()),
+        chat(system){
+          let history = [];
+          return { send: (text) => tryModels(async (m) => { const c = model(m, system).startChat({ history }); const r = await c.sendMessage(text); history = await c.getHistory(); return r.response.text(); }) };
+        }
+      };
+      bus("ai-ready");
+    }catch(e){ console.warn("IA no disponible", e); }
+  }catch(e){ console.warn("Firebase desactivado", e); }
+})();
+
+</script>
+</body>
+</html>
