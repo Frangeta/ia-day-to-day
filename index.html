@@ -1466,7 +1466,7 @@ function viewPanel(){
       u && !u.isAnonymous ? h('button', {class:'btn ghost', onclick:function(){ cloud.signOutAdmin().then(route); }}, 'Salir') : null));
   }
   mount(h('p', {class:'muted', style:'padding:30px 0'}, 'Cargando datos…'));
-  cloud.listAll().then(function(rows){ renderPanel(u, rows.filter(function(r){ return r.id !== u.uid; })); }, function(e){
+  cloud.listAll().then(function(rows){ renderPanel(u, rows); }, function(e){
     mount(topbar('Panel'), h('div', {class:'card'}, h('h2', null, 'No se han podido leer los datos'), h('p', {class:'muted'}, 'Comprueba que tu correo está en las reglas de Firestore y que las has publicado.'), h('p', {class:'small muted'}, e.code || e.message)));
   });
 }
@@ -1510,7 +1510,7 @@ function renderPanel(u, rows){
   rows.slice().sort(function(a, b){ return (b.ultimaVisita || 0) - (a.ultimaVisita || 0); }).forEach(function(r){
     var spec = (r.perfil || {}).app;
     var tr = h('tr', {class:'main', tabindex:'0', 'aria-expanded':'false'},
-      h('td', null, h('strong', null, r.nombre || 'Sin nombre')),
+      h('td', null, h('strong', null, r.nombre || 'Sin nombre'), r.id === u.uid ? h('span', {class:'badge', style:'margin-left:8px'}, 'Tú') : null),
       h('td', null, fmtDate(r.ultimaVisita)),
       h('td', null, h('span', {class:'dots7', 'aria-label':'Curso base'}, BASE.map(function(l){ return h('span', {class:r.lecciones && r.lecciones[l.id] ? 'on' : null}); }))),
       h('td', null, TRACKS[spec] ? APP_LABEL[spec] + ' ' + TRACKS[spec].lessons.filter(function(l){ return r.lecciones && r.lecciones[l.id]; }).length + '/' + TRACKS[spec].lessons.length : '—'),
